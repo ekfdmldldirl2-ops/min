@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>성경 웹툰 캐릭터 일러스트</title>
+<meta name="claude:search" content="성경 웹툰에 쓸 캐릭터 일러스트 모음입니다. 햇살 아래 손을 내미는 예수님 큰 그림과, 같은 그림체로 그린 모세, 갈렙, 여호수아, 정탐꾼, 거인, 오늘의 인물 민준과 수아의 초상 카드가 있습니다. 파란 하늘과 햇살, 굵은 선과 셀 채색의 애니메이션 풍 캐릭터 설정표입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#17120c);--ink:light-dark(#23180f,#f6ead6);--card:light-dark(#fff,#261c12);--line:light-dark(#e6d9c3,#45341f);--red:#b3262a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.06;margin:0}
+h1{font-size:clamp(34px,5.5vw,52px)}
+h2{font-size:clamp(26px,4vw,36px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero svg{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 14px 40px rgba(40,25,10,.25)}
+.hero p{font-size:17px;margin:12px 0 0}
+.tag{font-family:Jua,sans-serif;color:var(--red);font-size:19px;margin-bottom:6px}
+:root[data-theme=dark] .tag{color:#ff8a7a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#ff8a7a}}
+.sw{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sw span{display:flex;align-items:center;gap:6px;font-size:14px}
+.sw i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card svg{display:block;width:100%;height:auto}
+.card .tx{padding:12px 16px 16px}
+.card h3{margin:0;font-family:Jua,sans-serif;font-weight:400;font-size:23px}
+.card .r{font-size:13px;opacity:.75}
+.card p{margin:6px 0 0;font-size:15px}
+.note{font-size:14px;opacity:.8;max-width:60em}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap hero">
+  <div id="hero">%%JESUS%%</div>
+  <div>
+   <div class="tag">주인공 · 이야기의 중심</div>
+   <h1>예수님</h1>
+   <p>햇살을 등지고 손을 내미는 모습. 흰 옷에 붉은 겉옷, 어깨까지 내려오는 갈색 웨이브 머리와 짧은 수염, 위를 바라보는 따뜻한 눈.</p>
+   <p>성경 웹툰의 첫 장면과 마지막 장면에서 독자를 이야기로 초대하는 해설자로 씁니다.</p>
+   <div class="sw"><span><i style="background:#f6efe2"></i>흰 옷</span><span><i style="background:#b3262a"></i>붉은 겉옷</span><span><i style="background:#6b3e1f"></i>머리카락</span><span><i style="background:#f3c7a2"></i>피부</span></div>
+  </div>
+ </div>
+</header>
+<main>
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>같은 그림체로 그린 인물들</h2>
+  <p class="note">얼굴 그리는 방식(눈, 눈썹, 코, 수염, 선 굵기)과 햇살 배경을 예수님 그림과 똑같이 맞추고, 머리 모양과 옷 색, 표정만 인물마다 바꿨습니다.</p>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+<section class="band">
+ <div class="wrap"><p class="note">모든 그림은 이미지 생성 AI 없이 선과 색을 코드로 직접 그린 벡터(SVG) 일러스트입니다. 확대해도 깨지지 않습니다.</p></div>
+</section>
+</main>
+<script>
+%%BUST%%
+{
+const sky=['#3a86dc','#cfe7fb'];
+const CH=[
+ {name:'예수님',role:'주인공 · 해설자',desc:'따뜻한 미소, 흰 옷과 붉은 겉옷.',skin:['#f8d6b6','#f3c7a2','#e0a57c'],hair:['#4e2d17','#7a4826','#a0662f'],hairHi:'#c48a4a',browC:'#4a2a14',iris:'#7a4520',beard:['#5a3418','#8a5a30'],head:'long',cloth:['#fbf6ec','#e6dac6'],fold:'#d6c6ac',mantle:['#d23a32','#ae2228','#7c1419'],mouth:'open',look:[6,-2],ground:'#e8dcc4'},
+ {name:'모세',role:'지도자 · 민 13:1–20',desc:'긴 흰 머리와 흰 수염, 남색 겉옷과 목자의 지팡이. 엄하지만 백성을 품는 얼굴.',skin:['#f2c9a6','#e7b48c','#c98a64'],hair:['#c9c6bf','#e9e7e1','#ffffff'],hairHi:'#ffffff',browC:'#e8e6e0',iris:'#5a3a20',beard:['#f1efe9','#c9c4b8'],beardType:'long',old:1,head:'long',cloth:['#efe4cf','#d6c6a8'],fold:'#c9b896',mantle:['#4a5ea0','#34467a','#1f2b52'],mouth:'smile',brow:'firm',prop:'staff',ground:'#e0d2b4'},
+ {name:'갈렙',role:'믿음의 정탐꾼 · 민 13:30',desc:'크림색 머릿수건과 갈색 끈, 파란 겉옷. “능히 이기리라!”를 외치는 자신감.',skin:['#f0c4a0','#dfa87e','#c2865c'],hair:['#4a2a14','#6a3a1a','#8a5a30'],hairHi:'#b07a40',browC:'#4a2a14',iris:'#6a3a1a',beard:['#6a3a1a','#9a6a3a'],head:'scarf',wear:['#fbf1dc','#e3cfa6'],cord:'#7a4a22',cloth:['#f2e8d4','#dccbb0'],fold:'#cdb998',mantle:['#4a90d8','#2f6fb0','#1d4a80'],mouth:'open',brow:'firm',ground:'#e8dcc4'},
+ {name:'여호수아',role:'믿음의 정탐꾼 · 민 14:6',desc:'젊은 용사. 짧은 검은 수염, 붉은 갈색 겉옷. 갈렙과 함께 옷을 찢으며 외칩니다.',skin:['#eebf98','#d9a077','#bb7d55'],hair:['#1e140c','#2e1e12','#4a3020'],hairHi:'#6a4a30',browC:'#1e140c',iris:'#3a2414',beard:['#241810','#4a3426'],head:'scarf',wear:['#f4ecdc','#d8c8a8'],cord:'#4a3022',cloth:['#efe4ce','#d8c6a6'],fold:'#c8b48e',mantle:['#c4583a','#9a3b26','#6a2418'],mouth:'firm',brow:'firm',ground:'#e8dcc4'},
+ {name:'열 명의 정탐꾼',role:'두려움 · 민 13:31–33',desc:'같은 땅을 보고도 “우리는 메뚜기 같다”고 말한 사람들. 치켜 올라간 눈썹과 식은땀.',skin:['#f0c29e','#dca47a','#bd8258'],hair:['#3a2414','#5a3a20','#7a5030'],hairHi:'#9a7048',browC:'#3a2414',iris:'#4a2a14',beard:['#3a2414','#6a4a2a'],head:'scarf',wear:['#e6d6b0','#c4ad80'],cord:'#6a4a2a',cloth:['#e8dcc0','#cdb994'],fold:'#bba57e',mantle:['#d09a3a','#b07a2e','#7a5018'],mouth:'fear',brow:'fear',expr:'fear',ground:'#e0d2b4'},
+ {name:'아낙 자손',role:'거인 · 민 13:33',desc:'청동 투구와 붉은 깃털 장식, 커다란 창. 정탐꾼들 눈에 산처럼 보였던 사람.',skin:['#e2ad84','#c98d5e','#a06a42'],hair:['#1a120a','#2a1c12','#3a2a1a'],hairHi:'#4a3624',browC:'#1a120a',iris:'#2a1a0e',beard:['#1e140c','#4a3426'],head:'helmet',wear:['#e2b65e','#9a6e2a'],cloth:['#b8893e','#7a5a2a'],fold:'#6a4a20',body:'armor',mouth:'firm',brow:'firm',prop:'spear',sky:['#5a6f8a','#c9b79a'],ground:'#c9b48e'},
+ {name:'민준',role:'오늘의 인물 · 입사 4년 차',desc:'짧은 검은 머리와 주황 셔츠. 망설이다가 용기를 내는 평범한 직장인.',skin:['#fbdcc0','#f2c8a4','#dca883'],hair:['#14100c','#241a12','#3a2a1e'],hairHi:'#5a4a3e',browC:'#1e1612',iris:'#3a2414',head:'short',body:'shirt',cloth:['#f08a48','#d0652a'],fold:'#b85420',mouth:'smile',ground:'#d8d0c4',sky:['#6aa6e6','#e6f1fb']},
+ {name:'수아',role:'오늘의 인물 · 민준의 친구',desc:'긴 갈색 머리, 파란 셔츠. 오늘의 갈렙처럼 “해볼 만해”라고 말해 주는 친구.',skin:['#fde2ca','#f6d0b0','#e2ae8c'],hair:['#3a2214','#5a3420','#7a4a2e'],hairHi:'#b07a50',browC:'#4a2e1c',iris:'#5a3420',head:'longf',female:1,body:'shirt',cloth:['#4a98e6','#2f74c4'],fold:'#2a62a8',mouth:'sweet',ground:'#d8d0c4',sky:['#6aa6e6','#e6f1fb']}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('grid').innerHTML=CH.map((c,i)=>{c.sky=c.sky||sky;return '<article class="card">'+bust(c,'c'+i)+'<div class="tx"><h3>'+esc(c.name)+'</h3><div class="r">'+esc(c.role)+'</div><p>'+esc(c.desc)+'</p></div></article>';}).join('');
+}
+</script>
+</body>
+</html>
