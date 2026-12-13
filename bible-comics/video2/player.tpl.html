@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메뚜기와 거인 영상</title>
+<meta name="claude:search" content="민수기 13–14장 열두 정탐꾼 이야기를 내레이션과 배경 음악이 있는 3분짜리 애니메이션 영상으로 만든 성경 만화입니다. 예수님의 소개로 시작해 정탐꾼, 거인, 갈렙 이야기를 거쳐 오늘을 사는 직장인 이야기로 이어지며, 인물들이 말할 때 입이 움직이고 자막이 함께 나옵니다. 영화관처럼 어두운 화면에 16:9 무대, 재생 막대, 장면 목록이 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120c06;--ink:#f6ead6;--gold:#ffd23f;--line:#1b1410}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:20px max(16px,3vw) 40px}
+h1{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0}
+.sub{color:var(--gold);font-family:Jua,sans-serif;font-size:18px;margin:4px 0 16px}
+#box{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cap{position:absolute;left:28px;top:24px;background:#ffe066;color:var(--line);border:3px solid var(--line);border-radius:6px;padding:6px 16px;font-family:Jua,sans-serif;font-size:28px}
+#subt{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:90%;text-align:center;font-family:Jua,sans-serif;font-size:40px;line-height:1.35;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}
+#subt .who{display:inline-block;font-size:26px;background:#fff;color:var(--line);border:3px solid var(--line);border-radius:999px;padding:0 16px;margin-bottom:6px;text-shadow:none}
+#subt.shout .txt{color:#ffd6cc}#subt.shout .who{background:#ff9a7f}
+#subt.god .txt{color:#fff3b0}#subt.god .who{background:var(--gold)}
+#subt.narr .txt{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:36px}
+#big{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.25);border:0;cursor:pointer}
+#big span{width:120px;height:120px;border-radius:50%;background:var(--gold);display:grid;place-items:center;border:4px solid var(--line)}
+#big:focus-visible span{outline:4px solid #fff;outline-offset:4px}
+#big[hidden]{display:none}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.ctl button{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font-size:18px;cursor:pointer;display:grid;place-items:center}
+.ctl button:focus-visible,#bar:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bar{flex:1 1 240px;accent-color:var(--gold);height:44px}
+#time{font-variant-numeric:tabular-nums;font-size:15px;min-width:92px;text-align:end}
+#scenes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#scenes button{font:15px "Noto Sans KR",sans-serif;color:var(--ink);background:#2a1d10;border:1px solid #5a4126;border-radius:8px;padding:10px 12px;cursor:pointer;min-height:44px}
+#scenes button.on{background:var(--gold);color:var(--line);border-color:var(--gold)}
+#scenes button:focus-visible{outline:3px solid var(--gold)}
+.note{font-size:14px;opacity:.75;margin-top:18px}
+body.rec .wrap>*:not(#box){display:none}
+body.rec .wrap{padding:0;max-width:none}
+body.rec #box{width:1280px;height:720px;border-radius:0}
+body.rec #big{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>메뚜기와 거인</h1>
+ <div class="sub">민수기 13–14장 · 소리 나는 성경 애니메이션 · 약 3분</div>
+ <div id="box">
+  <div id="stage"><svg id="sv" viewBox="0 0 1280 720" role="img" aria-label="애니메이션 장면"></svg><div id="cap"></div><div id="subt"></div></div>
+  <button id="big" aria-label="재생"><span><svg width="48" height="48" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#1b1410"/></svg></span></button>
+ </div>
+ <div class="ctl">
+  <button id="pp" aria-label="재생">▶</button>
+  <button id="rw" aria-label="처음부터">⟲</button>
+  <input id="bar" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+  <div id="time">0:00 / 0:00</div>
+ </div>
+ <div id="scenes"></div>
+ <p class="note">성경 인용은 개역개정을 바탕으로 쉽게 풀어 썼고, 민준과 수아는 예화를 위해 지어낸 인물입니다. 목소리는 컴퓨터 음성 합성으로 만들었습니다.</p>
+ <audio id="au" src="audio.mp3" preload="auto"></audio>
+</div>
+<script>
+{
+%%ART%%
+const JESUS=%%JESUS%%;
+const TL=%%TL%%;
+%%SCENES%%
+const TOTAL=TL.total,S=TL.scenes;
+const sv=document.getElementById('sv'),cap=document.getElementById('cap'),subt=document.getElementById('subt');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lastSub='',cur=-1;
+function render(T){
+ T=cl(T,0,TOTAL-0.001);
+ let i=S.findIndex(s=>T<s.t0+s.d);if(i<0)i=S.length-1;
+ const s=S[i],t=T-s.t0;
+ let li=-1;s.lines.forEach((l,j)=>{if(t>=l.t0-.05)li=j;});
+ const act=s.lines.find(l=>t>=l.t0&&t<l.t1);
+ const x={li:Math.max(li,0),lt:li>=0?t-s.lines[li].t0:t,L:j=>s.lines[j],talk:v=>!!act&&act.v===v&&flap(t)};
+ if(li<0)x.li=0;
+ UID=0;
+ const fade=Math.min(k(t,0,.35),1-k(t,s.d-.35,s.d));
+ sv.innerHTML=SC[s.id](t,s.d,x)+'<rect width="1280" height="720" fill="#000" opacity="'+(1-fade).toFixed(3)+'"/>';
+ cap.textContent=s.cap;cap.style.display=s.cap?'':'none';
+ const sb=s.lines.find(l=>t>=l.t0-.1&&t<l.t1+.35);
+ const key=sb?i+'|'+sb.sub:'';
+ if(key!==lastSub){lastSub=key;subt.className=sb?sb.style:'';subt.innerHTML=sb?(sb.who?'<div class="who">'+esc(sb.who)+'</div><br>':'')+'<span class="txt">'+esc(sb.sub)+'</span>':'';}
+ if(i!==cur){cur=i;document.querySelectorAll('#scenes button').forEach((b,j)=>b.classList.toggle('on',j===i));}
+}
+window.__render=render;window.__total=TOTAL;
+
+const box=document.getElementById('box'),stage=document.getElementById('stage');
+const fit=()=>{stage.style.transform='scale('+(box.clientWidth/1280)+')';};
+const ro=new ResizeObserver(fit);ro.observe(box);fit();
+const au=document.getElementById('au'),pp=document.getElementById('pp'),big=document.getElementById('big'),bar=document.getElementById('bar'),tm=document.getElementById('time');
+const fmt=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
+let T=0,playing=false,last=0,useAudio=true;
+document.getElementById('scenes').innerHTML=S.map((s,i)=>'<button data-i="'+i+'">'+esc(s.name)+'</button>').join('');
+function show(){render(T);bar.value=Math.round(T/TOTAL*1000);tm.textContent=fmt(T)+' / '+fmt(TOTAL);}
+async function setPlay(on){
+ playing=on;pp.textContent=on?'❚❚':'▶';pp.setAttribute('aria-label',on?'일시정지':'재생');big.hidden=on;
+ if(on){if(T>=TOTAL-0.05)T=0;try{au.currentTime=T;await au.play();useAudio=true;}catch(e){useAudio=false;}last=performance.now();requestAnimationFrame(loop);}
+ else au.pause();
+}
+function loop(now){if(!playing)return;
+ if(useAudio&&!au.paused)T=au.currentTime;else T+=(now-last)/1000;last=now;
+ if(T>=TOTAL-0.02){T=TOTAL-0.001;show();setPlay(false);return;}show();requestAnimationFrame(loop);}
+function seek(v){T=v;if(playing){try{au.currentTime=v;}catch(e){}}show();}
+pp.onclick=()=>setPlay(!playing);big.onclick=()=>setPlay(true);
+document.getElementById('rw').onclick=()=>seek(0);
+bar.oninput=()=>seek(bar.value/1000*TOTAL);
+document.getElementById('scenes').onclick=e=>{const b=e.target.closest('button');if(!b)return;seek(S[+b.dataset.i].t0+.01);if(!playing)setPlay(true);};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();setPlay(!playing);}});
+T=4;render(T);T=0;tm.textContent=fmt(0)+' / '+fmt(TOTAL);
+}
+</script>
+</body>
+</html>
