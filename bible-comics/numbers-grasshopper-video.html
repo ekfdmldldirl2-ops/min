@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메뚜기와 거인 영상</title>
+<meta name="claude:search" content="민수기 13–14장 열두 정탐꾼 이야기를 움직이는 애니메이션 영상으로 만든 성경 만화입니다. 재생 버튼을 누르면 정탐꾼들이 걷고, 거인이 커지고, 밤이 오는 장면이 자막과 함께 약 3분 동안 이어지며, 오늘을 사는 직장인 이야기로 마무리됩니다. 영화관처럼 어두운 화면에 16:9 무대와 재생 막대, 장면 목록이 있는 애니메이션 설교 예화입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120c06;--ink:#f6ead6;--gold:#ffd23f;--red:#ff7a5c;--line:#1b1410}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:20px max(16px,3vw) 40px}
+h1{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0}
+.sub{color:var(--gold);font-family:Jua,sans-serif;font-size:18px;margin:4px 0 16px}
+#box{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cap{position:absolute;left:28px;top:24px;background:#ffe066;color:var(--line);border:3px solid var(--line);border-radius:6px;padding:6px 16px;font-family:Jua,sans-serif;font-size:28px;transition:opacity .3s}
+#subt{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:88%;text-align:center;font-family:Jua,sans-serif;font-size:40px;line-height:1.35;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}
+#subt .who{display:inline-block;font-size:26px;background:#fff;color:var(--line);border:3px solid var(--line);border-radius:999px;padding:0 16px;margin-bottom:6px;text-shadow:none}
+#subt.shout .txt{color:#ffd6cc}
+#subt.shout .who{background:#ff9a7f}
+#subt.god .txt{color:#fff3b0}
+#subt.god .who{background:var(--gold)}
+#subt.narr .txt{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:36px}
+#big{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.25);border:0;cursor:pointer;color:#fff}
+#big span{width:120px;height:120px;border-radius:50%;background:var(--gold);display:grid;place-items:center;border:4px solid var(--line)}
+#big:focus-visible span{outline:4px solid #fff;outline-offset:4px}
+#big[hidden]{display:none}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.ctl button{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font-size:18px;cursor:pointer;display:grid;place-items:center}
+.ctl button:focus-visible,#bar:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bar{flex:1 1 240px;accent-color:var(--gold);height:44px}
+#time{font-variant-numeric:tabular-nums;font-size:15px;min-width:92px;text-align:end}
+#scenes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#scenes button{font:15px "Noto Sans KR",sans-serif;color:var(--ink);background:#2a1d10;border:1px solid #5a4126;border-radius:8px;padding:10px 12px;cursor:pointer;min-height:44px}
+#scenes button.on{background:var(--gold);color:var(--line);border-color:var(--gold)}
+#scenes button:focus-visible{outline:3px solid var(--gold)}
+.note{font-size:14px;opacity:.75;margin-top:18px}
+body.rec .wrap>*:not(#box){display:none}
+body.rec .wrap{padding:0;max-width:none}
+body.rec #box{width:1280px;height:720px;border-radius:0}
+body.rec #big{display:none}body.rec #cap{transition:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>메뚜기와 거인</h1>
+ <div class="sub">민수기 13–14장 · 움직이는 성경 만화 · 약 3분</div>
+ <div id="box">
+  <div id="stage"><svg id="sv" viewBox="0 0 640 360" role="img" aria-label="애니메이션 장면"></svg><div id="cap"></div><div id="subt"></div></div>
+  <button id="big" aria-label="재생"><span><svg width="48" height="48" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#1b1410"/></svg></span></button>
+ </div>
+ <div class="ctl">
+  <button id="pp" aria-label="재생">▶</button>
+  <button id="rw" aria-label="처음부터">⟲</button>
+  <input id="bar" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+  <div id="time">0:00 / 0:00</div>
+ </div>
+ <div id="scenes"></div>
+ <p class="note">성경 인용은 개역개정을 바탕으로 했고, 대사는 이해를 돕기 위해 쉽게 풀어 썼습니다. 민준과 수아는 예화를 위해 지어낸 인물입니다. 소리는 없으니, 설교나 모임에서 내레이션을 곁들여 보세요.</p>
+</div>
+
+<script>
+{
+const L='#1b1410',SK='#e0a86e',W=640,H=360;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ez=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+const k=(t,a,b)=>ez(cl((t-a)/(b-a),0,1));
+const lerp=(a,b,p)=>a+(b-a)*p;
+
+/* ---------- figures ---------- */
+function eyes(e){
+ if(e==='fear')return '<circle cx="-5" cy="-78" r="3.2" fill="#fff" stroke="'+L+'" stroke-width="1.5"/><circle cx="5" cy="-78" r="3.2" fill="#fff" stroke="'+L+'" stroke-width="1.5"/><circle cx="-5" cy="-78" r="1.2" fill="'+L+'"/><circle cx="5" cy="-78" r="1.2" fill="'+L+'"/><path d="M14,-86 q3,5 0,7 q-3,-2 0,-7z" fill="#6cc3ff"/>';
+ if(e==='firm')return '<path d="M-9,-84 l7,2 M9,-84 l-7,2" stroke="'+L+'" stroke-width="2"/><circle cx="-5" cy="-78" r="1.8" fill="'+L+'"/><circle cx="5" cy="-78" r="1.8" fill="'+L+'"/>';
+ if(e==='sad')return '<path d="M-8,-79 q3,-2 6,0 M2,-79 q3,-2 6,0" stroke="'+L+'" stroke-width="2" fill="none"/>';
+ return '<path d="M-8,-78 q3,-3 6,0 M2,-78 q3,-3 6,0" stroke="'+L+'" stroke-width="2" fill="none"/>';
+}
+function mouth(e){
+ if(e==='fear'||e==='shout')return '<ellipse cx="0" cy="-69" rx="'+(e==='shout'?4.5:2.5)+'" ry="'+(e==='shout'?4:3)+'" fill="#5a1a12"/>';
+ if(e==='sad')return '<path d="M-4,-67 q4,-4 8,0" stroke="'+L+'" stroke-width="2" fill="none"/>';
+ if(e==='firm')return '<path d="M-4,-69 h8" stroke="'+L+'" stroke-width="2"/>';
+ return '<path d="M-5,-71 q5,5 10,0" stroke="'+L+'" stroke-width="2" fill="none"/>';
+}
+const ARMS={
+ down:[[-13,-58,-19,-30],[13,-58,19,-30]],
+ up:[[-13,-58,-27,-94],[13,-58,27,-94]],
+ point:[[-13,-58,-19,-30],[13,-58,40,-74]],
+ carry:[[-13,-58,-10,-100],[13,-58,10,-100]],
+ tear:[[-13,-58,-5,-48],[13,-58,5,-48]],
+ staff:[[-13,-58,-19,-30],[13,-58,24,-62]],
+ hand:[[-13,-58,-19,-30],[13,-58,36,-58]]
+};
+function fig(x,y,s,o){
+ o=Object.assign({robe:'#c8743a',scarf:'#f2e3c2',beard:'#5a3a22',e:'smile',arms:'down',flip:false,rot:0,op:1},o);
+ if(o.modern)o.beard=false;
+ const sh='rgba(0,0,0,.18)';
+ let g='<g opacity="'+o.op+'" transform="translate('+x.toFixed(1)+','+y.toFixed(1)+') rotate('+o.rot.toFixed(2)+') scale('+(o.flip?-s:s).toFixed(3)+','+s.toFixed(3)+')">';
+ g+='<ellipse cx="0" cy="0" rx="24" ry="5" fill="rgba(0,0,0,.22)"/>';
+ if(o.staff)g+='<path d="M26,-116 q8,-8 4,-16 M26,-116 V2" stroke="#6b4423" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ if(o.spear)g+='<path d="M30,-150 V2" stroke="#6b4423" stroke-width="4"/><path d="M30,-166 l6,16 h-12z" fill="#9aa3ad" stroke="'+L+'" stroke-width="1.5"/>';
+ if(o.modern){
+  g+='<rect x="-12" y="-32" width="10" height="32" rx="3" fill="'+(o.pants||'#2d3a4f')+'" stroke="'+L+'" stroke-width="2"/><rect x="2" y="-32" width="10" height="32" rx="3" fill="'+(o.pants||'#2d3a4f')+'" stroke="'+L+'" stroke-width="2"/>';
+  g+='<path d="M-16,-28 Q-18,-50 -12,-62 L12,-62 Q18,-50 16,-28 Z" fill="'+o.robe+'" stroke="'+L+'" stroke-width="2"/><path d="M4,-62 L12,-62 Q18,-50 16,-28 L6,-28Z" fill="'+sh+'"/>';
+ }else{
+  g+='<path d="M-20,0 Q-23,-38 -14,-62 L14,-62 Q23,-38 20,0 Z" fill="'+o.robe+'" stroke="'+L+'" stroke-width="2"/><path d="M5,-62 L14,-62 Q23,-38 20,0 L8,0 Z" fill="'+sh+'"/>';
+  g+='<rect x="-16" y="-40" width="32" height="5" fill="'+(o.belt||'#6b4423')+'"/>';
+  if(o.torn)g+='<path d="M-2,-62 l4,8 -5,6 5,7 -3,6" stroke="'+L+'" stroke-width="2" fill="none"/>';
+ }
+ for(const a of ARMS[o.arms])g+='<path d="M'+a[0]+','+a[1]+' L'+a[2]+','+a[3]+'" stroke="'+o.robe+'" stroke-width="8" stroke-linecap="round"/><circle cx="'+a[2]+'" cy="'+a[3]+'" r="4.5" fill="'+SK+'" stroke="'+L+'" stroke-width="1.5"/>';
+ if(o.stone)g+='<circle cx="'+ARMS[o.arms][1][2]+'" cy="'+(ARMS[o.arms][1][3]-7)+'" r="6" fill="#9a9087" stroke="'+L+'" stroke-width="1.5"/>';
+ g+='<circle cx="0" cy="-76" r="14" fill="'+SK+'" stroke="'+L+'" stroke-width="2"/>';
+ if(o.modern){
+  g+='<path d="M-14,-78 Q-15,-94 0,-93 Q15,-94 14,-78 Q8,-86 0,-85 Q-8,-86 -14,-78Z" fill="'+(o.hair||'#2a1c14')+'" stroke="'+L+'" stroke-width="2"/>';
+  if(o.long)g+='<path d="M-14,-80 Q-18,-62 -12,-58 L-10,-74Z M14,-80 Q18,-62 12,-58 L10,-74Z" fill="'+(o.hair||'#2a1c14')+'" stroke="'+L+'" stroke-width="2"/>';
+ }else if(o.helmet){
+  g+='<path d="M-15,-78 Q-15,-96 0,-96 Q15,-96 15,-78 Z" fill="#9aa3ad" stroke="'+L+'" stroke-width="2"/><path d="M0,-96 V-106" stroke="'+L+'" stroke-width="3"/>';
+ }else{
+  g+='<path d="M-16,-72 Q-18,-95 0,-95 Q18,-95 16,-72 L19,-56 L12,-60 Q13,-87 0,-87 Q-13,-87 -12,-60 L-19,-56 Z" fill="'+o.scarf+'" stroke="'+L+'" stroke-width="2"/><rect x="-15" y="-90" width="30" height="4" fill="'+(o.band||'#7a4b2a')+'"/>';
+ }
+ if(o.beard)g+='<path d="M-11,-72 Q-8,-56 0,-54 Q8,-56 11,-72 Q6,-66 0,-67 Q-6,-66 -11,-72Z" fill="'+o.beard+'" stroke="'+L+'" stroke-width="1.5"/>';
+ g+=eyes(o.e);
+ if(!o.beard||o.e==='shout'||o.e==='fear')g+=mouth(o.e);
+ return g+'</g>';
+}
+/* walking: bob and sway from a phase */
+const walk=(t,on)=>on?{dy:-Math.abs(Math.sin(t*7))*4,rot:Math.sin(t*7)*3}:{dy:0,rot:0};
+const hopper=(x,y,s,c,op)=>'<g opacity="'+(op??1)+'" transform="translate('+x.toFixed(1)+','+y.toFixed(1)+') scale('+s.toFixed(3)+')"><path d="M-22,-8 Q-6,-22 18,-12 Q24,-8 20,-4 Q0,0 -22,-8Z" fill="'+(c||'#7bbf3a')+'" stroke="'+(c?c:L)+'" stroke-width="2"/><circle cx="16" cy="-12" r="2.5" fill="'+(c||L)+'"/><path d="M-4,-12 L-16,-30 L-24,-2 M6,-6 L2,4 M-8,-6 L-12,4 M18,-14 Q30,-30 38,-28" stroke="'+(c||L)+'" stroke-width="2.2" fill="none" stroke-linejoin="round"/></g>';
+const txt=(x,y,s,size,fill,font,op,anchor)=>'<text x="'+x+'" y="'+y+'" font-family="'+(font||'Black Han Sans')+',sans-serif" font-size="'+size+'" fill="'+fill+'" stroke="'+L+'" stroke-width="'+(size/14).toFixed(1)+'" paint-order="stroke" text-anchor="'+(anchor||'middle')+'" opacity="'+(op??1)+'">'+s+'</text>';
+
+/* ---------- backgrounds (static per scene) ---------- */
+const grad=(id,a,b)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';
+const tent=(x,y,s,c)=>'<g transform="translate('+x+','+y+') scale('+s+')"><path d="M-30,0 L0,-34 L30,0Z" fill="'+(c||'#8a6a4a')+'" stroke="'+L+'" stroke-width="2"/><path d="M0,-34 L30,0 H8Z" fill="rgba(0,0,0,.2)"/><path d="M-6,0 L0,-14 L6,0Z" fill="'+L+'"/></g>';
+function desert(night,sun){
+ let g='<defs>'+grad('sk',night?'#0e1838':'#6fb6f2',night?'#3a3a6a':'#ffe2a6')+'</defs><rect width="'+W+'" height="'+H+'" fill="url(#sk)"/>';
+ if(night)g+=stars(1);
+ else if(sun!==false)g+='<circle cx="540" cy="74" r="34" fill="#fff3b0"/>';
+ g+='<path d="M0,215 Q160,175 320,210 T640,195 V360 H0Z" fill="'+(night?'#5a4a6a':'#f1c27a')+'"/>';
+ g+='<path d="M0,265 Q220,235 420,268 T640,255 V360 H0Z" fill="'+(night?'#463a52':'#e3a85c')+'"/>';
+ return g;
+}
+const stars=op=>'<g opacity="'+op+'">'+[[60,40],[140,80],[240,30],[350,64],[470,38],[560,96],[420,110],[190,120],[610,50],[30,110]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.8" fill="#fff"/>').join('')+'<path d="M520,40 a24,24 0 1,0 18,42 a18,18 0 1,1 -18,-42z" fill="#fff6c8"/></g>';
+function canaan(){
+ return '<defs>'+grad('sk2','#7cc4f5','#e9f6ff')+'</defs><rect width="'+W+'" height="'+H+'" fill="url(#sk2)"/><circle cx="110" cy="70" r="30" fill="#fff6c8"/><path d="M0,195 Q130,135 270,185 T640,150 V360 H0Z" fill="#9fcf6a"/><path d="M0,260 Q190,215 380,258 T640,238 V360 H0Z" fill="#6fae45"/>';
+}
+const city=(x,y,w,hh)=>{let g='<rect x="'+x+'" y="'+(y-hh)+'" width="'+w+'" height="'+hh+'" fill="#c9a77a" stroke="'+L+'" stroke-width="2"/><rect x="'+(x+w*.6)+'" y="'+(y-hh)+'" width="'+(w*.4)+'" height="'+hh+'" fill="rgba(0,0,0,.15)"/>';for(let i=x;i<x+w-4;i+=14)g+='<rect x="'+i+'" y="'+(y-hh-9)+'" width="8" height="9" fill="#c9a77a" stroke="'+L+'" stroke-width="1.5"/>';return g+'<path d="M'+(x+w/2-11)+','+y+' v-22 a11,11 0 0,1 22,0 v22z" fill="#4a3424"/>';};
+const crowd=(t,y,n,c)=>{let g='';for(let i=0;i<n;i++){const x=12+i*(616/(n-1)),b=Math.sin(t*3+i*1.7)*3;g+='<circle cx="'+x+'" cy="'+(y+(i%2)*8+b)+'" r="22" fill="'+(c||'#3a2a1e')+'"/><path d="M'+(x-30)+','+(y+58+b)+' q30,-42 60,0z" fill="'+(c||'#3a2a1e')+'"/>';}return g;};
+const room=wall=>'<rect width="'+W+'" height="'+H+'" fill="'+wall+'"/><rect y="285" width="'+W+'" height="75" fill="#b98d5e"/><path d="M0,285 H640" stroke="'+L+'" stroke-width="2"/>';
+
+/* ---------- scenes ---------- */
+const C=['#c8743a','#3f7fb8','#8a4f9e','#5f8f3a','#b8483a','#d9a441','#4a6a7a','#a0603a','#6a5aa0','#3a8a7a','#c05a7a','#7a7a3a'];
+const MJ={modern:true,robe:'#e07a3a',pants:'#2d3a4f',hair:'#1e1612'};
+const SA={modern:true,robe:'#2f7fd0',pants:'#3a3a3a',hair:'#3a2418',long:true};
+const S=[
+ {n:'여는 장면',d:6,cap:'',bg:()=>desert(),
+  f:t=>fig(500,360,2.5,{robe:'#5a4a3a',helmet:true,beard:'#2a1a10',spear:true,e:'firm',flip:true,op:k(t,0,2)})+hopper(150,330-Math.abs(Math.sin(t*3))*40,1.6)
+   +txt(250,150+20*(1-k(t,.5,2)),'메뚜기와 거인',70,'#fff',0,k(t,.5,2))+txt(250,200,'민수기 13–14장',30,'#ffd23f','Jua',k(t,1.5,3)),
+  sub:[]},
+ {n:'정탐 명령',d:10,cap:'민 13:1–20',bg:()=>desert()+tent(90,215,1.2)+tent(180,205,.8,'#a0805a')+tent(600,215,1.1),
+  f:t=>{const p=k(t,0,4),dx=(1-p)*420,w=walk(t,p<1);let g=fig(130,330,1.5,{robe:'#a8322a',scarf:'#fff',beard:'#eee',arms:t>4.5?'point':'staff',staff:t<=4.5,e:'firm'});
+   for(let i=0;i<6;i++)g+=fig(300+i*55+dx,280+w.dy,.85,{robe:C[i],flip:true,rot:w.rot});
+   for(let i=0;i<6;i++)g+=fig(285+i*58+dx*1.1,340+w.dy,.95,{robe:C[i+6],beard:'#4a2a18',flip:true,rot:-w.rot});return g;},
+  sub:[[0,4.5,'','가데스 바란 광야. 약속의 땅 가나안이 코앞이다.','narr'],[4.5,10,'모세','각 지파에서 한 사람씩, 열두 명! 가나안 땅에 가서 보고 오라.','']]},
+ {n:'40일의 정탐',d:8,cap:'민 13:21–25',bg:()=>canaan()+city(470,170,120,60),
+  f:t=>{const w=walk(t,1);let g='';for(let i=0;i<12;i++)g+=fig(t*50-130+i*42,320+(i%2)*14+w.dy,.9,{robe:C[i],rot:w.rot*(i%2?1:-1)});
+   return g+txt(560,70,Math.min(40,1+Math.floor(t/7.5*39))+'일째',40,'#fff');},
+  sub:[[0,8,'','40일 동안, 그들은 가나안 땅을 두루 살폈다.','narr']]},
+ {n:'거대한 포도',d:9,cap:'민 13:23',bg:()=>canaan(),
+  f:t=>{const cx=lerp(150,470,t/9),w=walk(t,1),py=330-130+w.dy,sw=Math.sin(t*3)*6;
+   let gr='';for(let r=0;r<6;r++)for(let c=0;c<6-r;c++)gr+='<circle cx="'+(-(6-r-1)*11+c*22)+'" cy="'+(26+r*18)+'" r="12" fill="#6a2c8a" stroke="'+L+'" stroke-width="1.5"/><circle cx="'+(-(6-r-1)*11+c*22-4)+'" cy="'+(21+r*18)+'" r="3.5" fill="#b07fd0"/>';
+   return '<path d="M'+(cx-150)+','+py+' L'+(cx+150)+','+py+'" stroke="#6b4423" stroke-width="8" stroke-linecap="round"/><g transform="translate('+cx+','+py+') rotate('+sw+')"><path d="M0,0 v16" stroke="#6b4423" stroke-width="5"/><path d="M0,14 q-32,-16 -50,6 q26,4 50,-6z M0,14 q32,-16 50,6 q-26,4 -50,-6z" fill="#4f9a3a" stroke="'+L+'" stroke-width="1.5"/>'+gr+'</g>'
+    +fig(cx-130,330+w.dy,1.3,{robe:C[1],arms:'carry',rot:w.rot})+fig(cx+130,330+w.dy,1.3,{robe:C[4],arms:'carry',beard:'#3a2a18',rot:w.rot});},
+  sub:[[0,4.5,'정탐꾼','포도 한 송이를 둘이서 메야 해! 이런 땅은 처음 봐!',''],[4.5,9,'','석류와 무화과도 땄다. 정말 젖과 꿀이 흐르는 땅이었다.','narr']]},
+ {n:'엇갈린 보고',d:12,cap:'민 13:26–29',bg:()=>desert()+tent(80,200,1)+tent(570,200,1)+'<path d="M210,262 q110,-40 220,0 v30 h-220z" fill="#a07a52" stroke="'+L+'" stroke-width="2"/>',
+  f:t=>{const sh=t>5?Math.sin(t*40)*2:0;return fig(280,265,1.2,{robe:C[2],beard:'#4a2a18',arms:'hand',e:t>5?'fear':'smile'})+fig(370+sh,265,1.2,{robe:C[6],beard:'#3a2a18',e:t>5?'shout':'firm',arms:t>5?'up':'down',flip:true})+crowd(t,322,9);},
+  sub:[[0,5,'정탐꾼','과연 젖과 꿀이 흐르는 땅입니다! 이것이 그 땅의 열매입니다.',''],[5,12,'다른 정탐꾼','그러나! 그 백성은 강하고 성읍은 크고 견고합니다. 아낙 자손도 보았습니다!','shout']]},
+ {n:'메뚜기 같았다',d:12,cap:'민 13:31–33',bg:()=>canaan()+city(340,250,250,120),
+  f:t=>{const gs=lerp(1.3,2.15,k(t,0,6)),ss=lerp(.85,.55,k(t,0,6)),b=k(t,6,7);
+   let g=fig(480,356,gs,{robe:'#5a4a3a',helmet:true,beard:'#2a1a10',spear:true,e:'firm',flip:true});
+   for(let i=0;i<3;i++)g+=fig(80+i*65,350+Math.sin(t*12+i)*1.5,ss,{robe:C[6+i],beard:'#3a2a18',e:'fear',arms:i===1?'down':'up'});
+   g+='<g opacity="'+b+'" transform="translate(150,110) scale('+b+')"><circle cx="-60" cy="110" r="7" fill="#fff" stroke="'+L+'" stroke-width="2"/><circle cx="-44" cy="84" r="11" fill="#fff" stroke="'+L+'" stroke-width="2"/><ellipse cx="0" cy="0" rx="100" ry="58" fill="#fff" stroke="'+L+'" stroke-width="2.5"/>'+hopper(-4,22,2.2)+'</g>';return g;},
+  sub:[[0,6,'열 명의 정탐꾼','우리는 그들을 이길 수 없어요. 그 땅은 거주민을 삼키는 땅입니다!','shout'],[6,12,'열 명의 정탐꾼','거인들 앞에서 우리는 스스로 보기에도 메뚜기 같았어요!','shout']]},
+ {n:'갈렙의 외침',d:9,cap:'민 13:30',bg:()=>desert()+'<path d="M470,210 q90,-70 170,-40 v60 h-170z" fill="#7fbf4f" stroke="'+L+'" stroke-width="2"/>',
+  f:t=>{const y=lerp(430,300,k(t,0,1.5));return '<circle cx="270" cy="200" r="'+(90*k(t,1,2.5))+'" fill="rgba(255,240,170,.45)"/>'+fig(270,y,1.7,{robe:'#2f6fb0',scarf:'#f4e6c8',beard:'#6a3a1a',arms:t>2?'point':'down',e:'firm'})+crowd(t*.3,322,9,'#2e2219');},
+  sub:[[0,9,'갈렙','조용히 해 보세요! 우리가 곧 올라가서 그 땅을 차지합시다. 우리는 능히 이길 수 있습니다!','']]},
+ {n:'통곡의 밤',d:11,cap:'민 14:1–4',bg:()=>desert(false,false)+tent(100,215,1.3,'#6a5a7a')+tent(560,212,1.4,'#5a4a6a'),
+  f:t=>{const n=k(t,0,2.5);let g='<rect width="640" height="360" fill="#0e1838" opacity="'+(n*.72)+'"/>'+stars(n);
+   const P=[[190,325,'#7a6a8a','up','sad'],[320,318,'#8a5a5a','down','sad'],[450,325,'#5a6a8a','up','shout']];
+   P.forEach((p,i)=>{g+=fig(p[0],p[1]+Math.sin(t*5+i)*2,1.3,{robe:p[2],beard:'#3a2a18',e:p[4],arms:p[3],flip:i===2});
+    if(p[4]==='sad')for(let j=0;j<2;j++){const ph=(t*1.2+j*.5+i*.3)%1;g+='<path transform="translate('+(p[0]+(j?8:-8))+','+(p[1]-96+ph*40)+')" d="M0,0 q-4,7 0,9 q4,-2 0,-9z" fill="#6cc3ff" opacity="'+(1-ph)+'"/>';}});
+   return g;},
+  sub:[[0,2.5,'','그러나 그날 밤…','narr'],[2.5,7,'백성','차라리 애굽 땅에서 죽었으면! 이 광야에서라도 죽었으면 좋았을 것을!','shout'],[7,11,'백성','지휘관을 세우고 애굽으로 돌아가자!','shout']]},
+ {n:'옷을 찢은 두 사람',d:12,cap:'민 14:6–10',bg:()=>desert(),
+  f:t=>{let g=fig(250,270,1.4,{robe:'#b8483a',scarf:'#f4e6c8',beard:'#4a2a18',arms:'tear',torn:t>1,e:'firm'})+fig(390,270,1.4,{robe:'#2f6fb0',scarf:'#f4e6c8',beard:'#6a3a1a',arms:'tear',torn:t>1,e:'firm',flip:true});
+   const up=t>8.5;for(let i=0;i<8;i++)g+=fig(30+i*83,375+(up?Math.sin(t*10+i)*2:0),1.05,{robe:'#3a2a1e',scarf:'#3a2a1e',band:'#3a2a1e',beard:'#1a1008',arms:up&&i%2?'up':'down',stone:up&&i%2===1,e:'shout'});return g;},
+  sub:[[0,4.5,'여호수아와 갈렙','우리가 두루 다닌 땅은 심히 아름다운 땅입니다!',''],[4.5,8.5,'여호수아와 갈렙','여호와를 거역하지만 마세요. 그 땅 백성을 두려워하지 마세요. 여호와는 우리와 함께하십니다!',''],[8.5,12,'','그러나 온 회중은 그들을 돌로 치려 했다.','narr']]},
+ {n:'40일이 40년으로',d:12,cap:'민 14:28–34',bg:()=>desert(true),
+  f:t=>{const b=k(t,0,2);let g='<path d="M320,0 L190,360 H450Z" fill="rgba(255,210,63,'+(.3*b)+')"/><path d="M320,0 L265,360 H375Z" fill="rgba(255,230,140,'+(.38*b)+')"/>';
+   g+=txt(160,170,'40일',80,'#fff',0,k(t,1,2.5))+'<g opacity="'+k(t,4,5)+'"><path d="M265,145 H345" stroke="#ffd23f" stroke-width="9"/><path d="M345,125 l26,20 -26,20z" fill="#ffd23f"/></g>'+txt(470,170,'40년',80,'#ffd23f',0,k(t,5,6));
+   for(let i=0;i<20;i++){const x=20+i*31,y=280+Math.sin(i*.9)*16;g+='<ellipse cx="'+x+'" cy="'+(y+(i%2)*8)+'" rx="7" ry="4" fill="#20182e" opacity="'+k(t,6+i*.28,6.3+i*.28)+'"/>';}
+   return g;},
+  sub:[[0,12,'여호와','너희 말이 내 귀에 들린 대로 내가 너희에게 행하리니… 사십 일의 하루를 일 년으로 쳐서, 사십 년간 너희의 죄악을 담당할지니라.','god']]},
+ {n:'85세 갈렙',d:11,cap:'민 14:24 · 수 14:10–12',bg:()=>canaan()+'<path d="M190,360 L400,140 L640,250 V360Z" fill="#8a7a5a" stroke="'+L+'" stroke-width="2"/><path d="M400,140 L640,250 V360 H520Z" fill="rgba(0,0,0,.15)"/>',
+  f:t=>{const p=k(t,1,6),x=lerp(240,398,p),y=360-(x-190)*(220/210)+(p<1?0:0),w=walk(t,p>0&&p<1);
+   return '<circle cx="560" cy="'+lerp(230,80,k(t,0,7))+'" r="36" fill="#ffe27a" opacity=".9"/>'+txt(140,80,'45년 후',44,'#fff',0,1-k(t,2.5,3.5))+fig(x,y+w.dy,1.2,{robe:'#2f6fb0',scarf:'#fff',beard:'#f2f2f2',arms:p>=1?'up':'down',e:'smile',rot:w.rot});},
+  sub:[[0,3,'','그리고 45년 뒤. 여든다섯 살의 갈렙.','narr'],[3,7.5,'갈렙 (85세)','나는 아직도 강건합니다. 이 산지를 내게 주소서!',''],[7.5,11,'여호와','내 종 갈렙은 그 마음이 그들과 달라서 나를 온전히 따랐은즉…','god']]},
+ {n:'그리고 오늘',d:4,cap:'',bg:()=>'<rect width="640" height="360" fill="#120c06"/>',
+  f:t=>txt(320,195,'그리고, 오늘',54,'#ffd23f',0,k(t,.3,1.3)*(1-k(t,3.2,4))),sub:[]},
+ {n:'민준의 월요일',d:10,cap:'월요일 밤',bg:()=>room('#d9cfe8')+'<rect x="360" y="215" width="250" height="12" fill="#8a5a32" stroke="'+L+'" stroke-width="2"/><rect x="380" y="227" width="10" height="58" fill="#6a4426"/><rect x="580" y="227" width="10" height="58" fill="#6a4426"/><path d="M420,215 l8,-80 h124 l8,80z" fill="#3a3f48" stroke="'+L+'" stroke-width="2"/><rect x="436" y="142" width="112" height="64" fill="#eaf4ff"/><text x="492" y="168" text-anchor="middle" font-family="Jua,sans-serif" font-size="15" fill="#1b1410">신규 프로젝트</text><text x="492" y="190" text-anchor="middle" font-family="Jua,sans-serif" font-size="15" fill="#d6452b">리더 공모</text>',
+  f:t=>{const p=k(t,3,7);return hopper(200,200,lerp(1,5,p),'#3c2c5a',p*.3)+fig(320,330,1.45,Object.assign({},MJ,{e:'sad',rot:Math.sin(t)*1.5}));},
+  sub:[[0,4.5,'민준','리더 공모라고? 나 같은 게 무슨… 다들 나보다 잘하는데.',''],[4.5,10,'','벽에 비친 그림자는, 어느새 메뚜기를 닮아 있었다.','narr']]},
+ {n:'탕비실의 소리',d:9,cap:'화요일 점심',bg:()=>room('#cfe0d6')+'<rect x="40" y="70" width="130" height="90" fill="#bfe3ff" stroke="'+L+'" stroke-width="2"/><path d="M105,70 V160 M40,115 H170" stroke="'+L+'" stroke-width="2"/>',
+  f:t=>{const s=lerp(1.25,.95,k(t,0,9)),a=t<4.5,sh=Math.sin(t*30)*1.5;
+   return fig(130+(a?sh:0),330,1.3,{modern:true,robe:'#7a8a9a',hair:'#3a2a20',e:a?'shout':'fear',arms:a?'up':'down'})+fig(500+(a?0:sh),330,1.3,{modern:true,robe:'#9a6a7a',hair:'#1a1410',long:true,e:a?'fear':'shout',flip:true,arms:a?'down':'hand'})+fig(580,334,1.2,{modern:true,robe:'#6a7a5a',hair:'#2a1a10',e:'fear',flip:true})+fig(320,334,s,Object.assign({},MJ,{e:'sad'}));},
+  sub:[[0,4.5,'동료 1','그 프로젝트? 작년에 두 팀이나 엎어졌대.','shout'],[4.5,9,'동료 2','경쟁자들 다 경력 빵빵하던데. 괜히 나섰다가 망신만 당해.','shout']]},
+ {n:'수아의 한마디',d:11,cap:'수요일 저녁',bg:()=>'<defs>'+grad('ss','#ff9a5a','#ffd08a')+'</defs><rect width="640" height="360" fill="url(#ss)"/><circle cx="320" cy="200" r="60" fill="#fff0b0"/><path d="M0,230 V150 h60 v-40 h50 v70 h60 v-90 h56 v90 h46 v-50 h76 v90 h60 v-120 h54 v120 h60 v-40 h118 v110z" fill="#7a4a6a"/><rect y="260" width="640" height="100" fill="#5a3a3a"/><rect x="250" y="236" width="140" height="12" fill="#e8d8c0" stroke="'+L+'" stroke-width="2"/>',
+  f:t=>{const p=k(t,0,2),w=walk(t,p<1);return fig(200,330,1.35,Object.assign({},MJ,{e:t>8.5?'smile':'sad'}))+fig(lerp(720,440,p),330+w.dy,1.35,Object.assign({},SA,{e:t>2?'firm':'smile',arms:t>2.5?'point':'down',flip:true,rot:w.rot}));},
+  sub:[[0,5,'수아','네가 지난 3년 동안 해낸 거 기억나? 고객사 두 곳 살린 거, 신입들 가르친 거.',''],[5,8.5,'수아','거인만 보지 말고, 네가 걸어온 길도 봐. 해볼 만해.',''],[8.5,11,'민준','…나도 해볼 수 있을까?','']]},
+ {n:'문을 열다',d:10,cap:'금요일 아침',bg:()=>room('#d8e6f2')+'<text x="490" y="44" text-anchor="middle" font-family="Jua,sans-serif" font-size="20" fill="#1b1410">면접실</text>',
+  f:t=>{const p=k(t,0,7),x=lerp(110,420,p),w=walk(t,p<1),o=k(t,5,8);
+   return '<rect x="420" y="60" width="140" height="225" fill="#fff6c8" stroke="'+L+'" stroke-width="3"/><path d="M420,285 L'+(300-120*o)+',360 H640 L560,285z" fill="rgba(255,230,120,'+(.25+.4*o)+')"/><path d="M'+(x-6)+',330 L'+(x-200)+',346 L'+(x-196)+',322Z" fill="rgba(30,40,60,.22)"/>'+fig(x,330+w.dy,1.5,Object.assign({},MJ,{e:'firm',arms:p>=1?'hand':'down',rot:w.rot}));},
+  sub:[[0,5,'민준','결과는 모르겠지만, 메뚜기로 살지는 않을래.',''],[5,10,'','문제는 거인의 크기가 아니었다. 내가 나를 보는 눈이었다.','narr']]},
+ {n:'맺는 말씀',d:11,cap:'',bg:()=>'<rect width="640" height="360" fill="#2f7fd0"/>',
+  f:t=>txt(320,110,'“우리는 스스로 보기에도 메뚜기 같으니”',30,'#fff','Jua',k(t,.3,1.5))+txt(320,145,'민수기 13:33',20,'#ffd23f','Jua',k(t,.8,2))
+   +txt(320,205,'“여호와는 우리와 함께 하시느니라',30,'#fff','Jua',k(t,3,4.2))+txt(320,243,'그들을 두려워하지 말라”',30,'#fff','Jua',k(t,3,4.2))+txt(320,278,'민수기 14:9',20,'#ffd23f','Jua',k(t,3.5,4.7))
+   +'<rect width="640" height="360" fill="#120c06" opacity="'+k(t,7.5,8.5)+'"/>'+txt(320,195,'메뚜기와 거인 · 끝',48,'#ffd23f',0,k(t,8.5,9.5)),
+  sub:[]}
+];
+let acc=0;S.forEach(s=>{s.t0=acc;acc+=s.d;s.bgc=null;});
+const TOTAL=acc;
+
+/* ---------- render ---------- */
+const sv=document.getElementById('sv'),cap=document.getElementById('cap'),subt=document.getElementById('subt');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lastSub='',cur=-1;
+function render(T){
+ T=cl(T,0,TOTAL-0.001);
+ let i=S.findIndex(s=>T<s.t0+s.d);if(i<0)i=S.length-1;
+ const s=S[i],t=T-s.t0;
+ if(!s.bgc)s.bgc=s.bg();
+ const fade=Math.min(k(t,0,.4),1-k(t,s.d-.4,s.d));
+ sv.innerHTML=s.bgc+s.f(t)+'<rect width="640" height="360" fill="#000" opacity="'+(1-fade).toFixed(3)+'"/>';
+ cap.textContent=s.cap;cap.style.opacity=s.cap?1:0;
+ const sb=s.sub.find(x=>t>=x[0]&&t<x[1]);
+ const key=sb?i+'|'+sb[3]:'';
+ if(key!==lastSub){lastSub=key;subt.className=sb?sb[4]:'';subt.innerHTML=sb?(sb[2]?'<div class="who">'+esc(sb[2])+'</div><br>':'')+'<span class="txt">'+esc(sb[3])+'</span>':'';}
+ if(i!==cur){cur=i;document.querySelectorAll('#scenes button').forEach((b,j)=>b.classList.toggle('on',j===i));}
+}
+window.__render=render;window.__total=TOTAL;
+
+/* ---------- player ---------- */
+const box=document.getElementById('box'),stage=document.getElementById('stage');
+const fit=()=>{stage.style.transform='scale('+(box.clientWidth/1280)+')';};
+const ro=new ResizeObserver(fit);ro.observe(box);fit();
+const pp=document.getElementById('pp'),big=document.getElementById('big'),bar=document.getElementById('bar'),tm=document.getElementById('time');
+const fmt=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+let T=0,playing=false,last=0;
+document.getElementById('scenes').innerHTML=S.map((s,i)=>'<button data-i="'+i+'">'+esc(s.n)+'</button>').join('');
+function show(){render(T);bar.value=Math.round(T/TOTAL*1000);tm.textContent=fmt(T)+' / '+fmt(TOTAL);}
+function setPlay(on){playing=on;pp.textContent=on?'❚❚':'▶';pp.setAttribute('aria-label',on?'일시정지':'재생');big.hidden=on;if(on){if(T>=TOTAL-0.05)T=0;last=performance.now();requestAnimationFrame(loop);}}
+function loop(now){if(!playing)return;T+=(now-last)/1000;last=now;if(T>=TOTAL){T=TOTAL-0.001;show();setPlay(false);return;}show();requestAnimationFrame(loop);}
+pp.onclick=()=>setPlay(!playing);big.onclick=()=>setPlay(true);
+document.getElementById('rw').onclick=()=>{T=0;show();};
+bar.oninput=()=>{T=bar.value/1000*TOTAL;show();};
+document.getElementById('scenes').onclick=e=>{const b=e.target.closest('button');if(!b)return;T=S[+b.dataset.i].t0+.01;show();if(!playing)setPlay(true);};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();setPlay(!playing);}});
+T=2.5;show();T=0;tm.textContent=fmt(0)+' / '+fmt(TOTAL);bar.value=0;
+}
+</script>
+</body>
+</html>
