@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>마지막 성벽</title>
-<meta name="claude:search" content="쉬움·보통·어려움 난이도와 중세풍 배경 음악이 있는, 중세 성채를 지키는 실시간 전략 디펜스 게임. 나무·돌·식량·금을 모아 오두막, 농장, 성벽, 궁수탑, 병영을 짓고 업그레이드하며 창병·궁수·기사·치유사와 투석기로 사방에서 몰려오는 고블린, 고블린 궁수, 늑대 기수, 공성 망치, 트롤 무리를 15웨이브 동안 막아낸다. 위에서 내려다보는 캔버스 맵과 미니맵, 건설 바가 있는 RTS 타워 디펜스.">
+<meta name="claude:search" content="숲 계곡·강 건너기·산악 협곡·설원 네 가지 지도와 쉬움·보통·어려움 난이도, 중세풍 배경 음악이 있는, 중세 성채를 지키는 실시간 전략 디펜스 게임. 나무·돌·식량·금을 모아 오두막, 농장, 성벽, 궁수탑, 병영을 짓고 업그레이드하며 창병·궁수·기사·치유사와 투석기로 사방에서 몰려오는 고블린, 고블린 궁수, 늑대 기수, 공성 망치, 트롤 무리를 15웨이브 동안 막아낸다. 위에서 내려다보는 캔버스 맵과 미니맵, 건설 바가 있는 RTS 타워 디펜스.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -40,8 +40,8 @@ main{position:relative;overflow:hidden;background:#20303a}
 #zoom{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
 #zoom button{width:44px;height:44px;font-size:20px;padding:0}
 #toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(43,38,34,.94);border:1px solid var(--acc);border-radius:10px;padding:8px 16px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center;max-width:90%}
-#over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,17,15,.72);padding:16px}
-#over .card{max-width:520px;background:var(--frame);border:2px solid var(--line);border-radius:14px;padding:22px 24px}
+#over{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;background:rgba(20,17,15,.72);padding:16px}
+#over .card{margin:auto 0;max-width:560px;background:var(--frame);border:2px solid var(--line);border-radius:14px;padding:22px 24px}
 #over h2{font:46px/1.05 "Black Han Sans",sans-serif;margin:0 0 10px}
 #over h2 span{color:var(--acc)}
 #over p,#over li{color:var(--mute);font-size:15px}
@@ -52,6 +52,7 @@ footer{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-top:2px soli
 footer button{flex:none;display:flex;flex-direction:column;align-items:flex-start;min-width:94px;padding:5px 10px;text-align:left}
 footer small{color:var(--mute);font-size:12px}
 #over .diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 16px}
+#over .mapsel{grid-template-columns:repeat(2,minmax(0,1fr))}
 #over .diff button{background:var(--panel);border:1px solid var(--line);font-size:16px;padding:8px 10px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px}
 #over .diff button small{font-weight:400;color:var(--mute);font-size:12px;line-height:1.35}
 #over .diff button.sel{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
@@ -85,6 +86,7 @@ footer small{color:var(--mute);font-size:12px}
       <li>단축키: 1–8 건설 · Q 병사 전체 선택 · WASD 화면 이동 · 스페이스 웨이브 소집 · U 업그레이드 · P 일시정지 · M 효과음 · N 음악</li>
     </ul>
     <p class="lbl">난이도</p><div class="diff"></div>
+    <p class="lbl">지도</p><div class="diff mapsel"></div>
     <button id="go">성문을 닫아라</button>
   </div></div>
 </main>
@@ -160,16 +162,49 @@ let sel=[],selB=null,build=null,paused=false,speed=1,hover=null,terrain,miniT;
 const cam={x:0,y:0,z:1};
 let dpr=1,vw=0,vh=0;
 
+const MAPS={
+  forest:{n:'숲 계곡',d:'숲과 호수가 흩어진 기본 지형'},
+  river:{n:'강 건너기',d:'성채를 감싼 강. 적은 여울로만 건너요'},
+  canyon:{n:'산악 협곡',d:'절벽 사이 좁은 길로 적이 몰려와요'},
+  snow:{n:'설원',d:'돌은 많고 나무는 귀해요. 농장 -30%'}
+};
+let mapT='forest';try{const v=localStorage.getItem('ls-map');if(MAPS[v])mapT=v}catch(e){}
+const solid=i=>map[i]>=3;
 function gen(){
   map=new Uint8Array(N);
-  const f=mix(),r=mix(),w=mix(),kx=W/2|0,ky=H/2|0;
+  const f=mix(),r=mix(),w=mix(),c=mix(),kx=W/2|0,ky=H/2|0,M=mapT;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const i=y*W+x,d=Math.hypot(x-kx,y-ky);let t=0;
-    if(w[i]>0.66&&d>14)t=3;else if(r[i]>0.64&&d>6)t=2;else if(f[i]>0.56&&d>6)t=1;
+    if(M==='snow'){if(w[i]>0.7&&d>14)t=3;else if(r[i]>0.57&&d>6)t=2;else if(f[i]>0.63&&d>6)t=1}
+    else if(M==='canyon'){if(c[i]>0.56&&d>8)t=4;else if(r[i]>0.63&&d>6)t=2;else if(f[i]>0.58&&d>6)t=1}
+    else if(M==='river'){if(w[i]>0.74&&d>24)t=3;else if(r[i]>0.64&&d>6)t=2;else if(f[i]>0.56&&d>6)t=1}
+    else{if(w[i]>0.66&&d>14)t=3;else if(r[i]>0.64&&d>6)t=2;else if(f[i]>0.56&&d>6)t=1}
     map[i]=t;
   }
   const clump=(cx0,cy0,rad,t)=>{for(let y=cy0-rad;y<=cy0+rad;y++)for(let x=cx0-rad;x<=cx0+rad;x++)if(x>=0&&y>=0&&x<W&&y<H&&Math.hypot(x-cx0,y-cy0)<=rad+rnd()*0.8)map[y*W+x]=t};
+  if(M==='canyon'){
+    for(let e=0;e<4;e++){
+      const ex=e===1?W-1:e===3?0:Math.round(W*(0.25+rnd()*0.5)),ey=e===0?0:e===2?H-1:Math.round(H*(0.25+rnd()*0.5));
+      const ph=rnd()*6,amp=3+rnd()*4;
+      for(let k=0;k<=200;k++){
+        const u=k/200,px=kx+(ex-kx)*u,py=ky+(ey-ky)*u,nx=-(ey-ky),ny=ex-kx,nl=Math.hypot(nx,ny),o=Math.sin(u*9+ph)*amp*Math.sin(u*Math.PI);
+        const qx=Math.round(px+nx/nl*o),qy=Math.round(py+ny/nl*o);
+        for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=qx+i,Y=qy+j;if(X>=0&&Y>=0&&X<W&&Y<H&&map[Y*W+X]===4&&i*i+j*j<=5)map[Y*W+X]=0}
+      }
+    }
+  }
   clump(kx-12,ky-3,4,1);clump(kx+11,ky+5,3,2);clump(kx+4,ky-12,3,1);clump(kx-6,ky+11,2,2);
+  if(M==='snow'){clump(kx+12,ky-6,3,2);clump(kx-11,ky+7,3,2)}
+  if(M==='river'){
+    const fords=[],nf=4+(rnd()*2|0),ph=rnd()*6;
+    for(let k=0;k<nf;k++)fords.push(ph+k/nf*Math.PI*2+(rnd()-.5)*0.5);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const dx=(x-kx)/1.35,dy=y-ky,a=Math.atan2(dy,dx),R=16+Math.sin(a*3+ph)*1.6+Math.sin(a*7)*0.8,d=Math.hypot(dx,dy);
+      if(Math.abs(d-R)>1.4)continue;
+      const ford=fords.some(fa=>{let da=Math.abs(a-fa)%(Math.PI*2);if(da>Math.PI)da=Math.PI*2-da;return da*R<2.2});
+      map[y*W+x]=ford?0:3;
+    }
+  }
   for(let y=ky-4;y<=ky+4;y++)for(let x=kx-5;x<=kx+5;x++)map[y*W+x]=0;
 }
 
@@ -236,11 +271,11 @@ function place(tx,ty,quiet){
 
 /* ---------- flow field ---------- */
 function tileCost(i){
-  const t=map[i];if(t===3)return Infinity;
+  const t=map[i];if(t>=3)return Infinity;
   if(occ[i]){const b=bmap.get(occ[i]);return b===keep?1:2+b.hp/22}
   return t===1?2:t===2?3:1;
 }
-const passE=i=>map[i]!==3&&!occ[i];
+const passE=i=>map[i]<3&&!occ[i];
 function flow(){
   dist.fill(Infinity);const h=new Heap();
   for(let j=0;j<3;j++)for(let i=0;i<3;i++){const k=(keep.y+j)*W+keep.x+i;dist[k]=0;h.push(0,k)}
@@ -270,7 +305,7 @@ function nearest(g,x,y,r){let best=null,bd=r*r;query(g,x,y,r,u=>{if(u.hp<=0)retu
 const tileAt=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return tx<0||ty<0||tx>=W||ty>=H?-1:ty*W+tx};
 function tryMove(u,nx,ny,blockB){
   const cur=tileAt(u.x,u.y);
-  const ok=i=>i>=0&&map[i]!==3&&(!blockB||!occ[i]||i===cur);
+  const ok=i=>i>=0&&map[i]<3&&(!blockB||!occ[i]||i===cur);
   if(ok(tileAt(nx,ny))){u.x=nx;u.y=ny}
   else if(ok(tileAt(nx,u.y)))u.x=nx;
   else if(ok(tileAt(u.x,ny)))u.y=ny;
@@ -310,7 +345,7 @@ function spawn(q){
     if(q.w.e===0){tx=along;ty=0}else if(q.w.e===1){tx=W-1;ty=along}else if(q.w.e===2){tx=along;ty=H-1}else{tx=0;ty=along}
     if(tx<0||ty<0||tx>=W||ty>=H)continue;
     const i=ty*W+tx;
-    if(map[i]===3||occ[i]||!isFinite(dist[i]))continue;
+    if(map[i]>=3||occ[i]||!isFinite(dist[i]))continue;
     const d=E[q.t];
     enemies.push({t:q.t,x:tx*T+T/2+(Math.random()-.5)*10,y:ty*T+T/2+(Math.random()-.5)*10,hp:d.hp*(1+wave*0.03)*D().hp,max:d.hp*(1+wave*0.03)*D().hp,cool:Math.random(),a:0,r:d.r,flash:0});
     return;
@@ -464,7 +499,7 @@ function econ(dt){
     const need=B[b.type].work||0;b.work=Math.min(need,free);free-=b.work;
     if(b.type==='lumber')res.wood+=b.work*0.34*b.eff*lvF(b,0.5)*dt;
     else if(b.type==='quarry')res.stone+=b.work*0.24*b.eff*lvF(b,0.5)*dt;
-    else if(b.type==='farm')res.food+=b.work*0.5*lvF(b,0.5)*dt;
+    else if(b.type==='farm')res.food+=b.work*0.5*lvF(b,0.5)*(mapT==='snow'?0.7:1)*dt;
   }
   res.gold+=(0.25+pop*0.05)*dt;
   res.food=Math.max(0,res.food-soldiers.length*0.03*dt);
@@ -640,24 +675,35 @@ function update(dt){
 }
 
 /* ---------- drawing ---------- */
+const PAL={
+  forest:{g:v=>`hsl(${88+v*14},${38+v*10}%,${34+v*8}%)`,w:v=>`hsl(204,46%,${30+v*6}%)`,tree:()=>`hsl(${120+rnd()*20},40%,${18+rnd()*8}%)`,fleck:'rgba(255,255,200,.13)',mini:['#5b7a3a','#2c4a26','#7a7671','#3a6a8a','#6b4a3a']},
+  river:{g:v=>`hsl(${92+v*14},${40+v*10}%,${35+v*8}%)`,w:v=>`hsl(200,50%,${32+v*6}%)`,tree:()=>`hsl(${115+rnd()*20},42%,${19+rnd()*8}%)`,fleck:'rgba(255,255,200,.13)',mini:['#5e7e3c','#2c4a26','#7a7671','#3577a0','#6b4a3a']},
+  canyon:{g:v=>`hsl(${44+v*10},${32+v*8}%,${42+v*8}%)`,w:v=>`hsl(200,40%,${32+v*6}%)`,tree:()=>`hsl(${95+rnd()*25},32%,${22+rnd()*8}%)`,fleck:'rgba(120,80,40,.18)',mini:['#9a8a55','#4a5a2a','#7a7671','#3a6a8a','#5a3a2c']},
+  snow:{g:v=>`hsl(205,${14+v*8}%,${84+v*8}%)`,w:v=>`hsl(195,45%,${70+v*8}%)`,tree:()=>`hsl(${160+rnd()*15},32%,${17+rnd()*7}%)`,fleck:'rgba(150,180,210,.35)',mini:['#dfe6ec','#2e4a44','#7f8388','#9ccbe0','#5a5f66']}
+};
 function renderTerrain(){
   terrain=document.createElement('canvas');terrain.width=W*T;terrain.height=H*T;
-  const c=terrain.getContext('2d'),g=noise(3);
+  const c=terrain.getContext('2d'),g=noise(3),P=PAL[mapT];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const i=y*W+x,v=g[i],px=x*T,py=y*T;
-    c.fillStyle=`hsl(${88+v*14},${38+v*10}%,${34+v*8}%)`;c.fillRect(px,py,T,T);
-    if(map[i]===3){
-      c.fillStyle=`hsl(204,46%,${30+v*6}%)`;c.fillRect(px,py,T,T);
+    c.fillStyle=P.g(v);c.fillRect(px,py,T,T);
+    if(map[i]===3){c.fillStyle=P.w(v);c.fillRect(px,py,T,T)}
+    if(map[i]===4){
+      const up=y>0&&map[i-W]===4,dn=y<H-1&&map[i+W]===4;
+      c.fillStyle=mapT==='snow'?'#6c7178':`hsl(16,${24+v*8}%,${30+v*8}%)`;c.fillRect(px,py,T,T);
+      if(!up){c.fillStyle=mapT==='snow'?'#eef3f7':'rgba(220,170,130,.35)';c.fillRect(px,py,T,5)}
+      if(!dn){c.fillStyle='rgba(30,15,8,.55)';c.fillRect(px,py+T-7,T,7)}
     }
   }
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const i=y*W+x,px=x*T,py=y*T,t=map[i];
-    if(t===0&&rnd()<0.18){c.fillStyle='rgba(255,255,200,.13)';c.fillRect(px+rnd()*20,py+rnd()*20,2,3)}
-    if(t===3&&rnd()<0.25){c.strokeStyle='rgba(200,230,255,.25)';c.beginPath();const sx=px+rnd()*14,sy=py+rnd()*20;c.moveTo(sx,sy);c.lineTo(sx+8,sy);c.stroke()}
+    if(t===0&&rnd()<0.18){c.fillStyle=P.fleck;c.fillRect(px+rnd()*20,py+rnd()*20,2,3)}
+    if(t===4&&rnd()<0.5){c.fillStyle='rgba(0,0,0,.18)';c.fillRect(px+rnd()*16,py+4+rnd()*10,6+rnd()*6,2)}
+    if(t===3&&rnd()<0.25){c.strokeStyle=mapT==='snow'?'rgba(255,255,255,.6)':'rgba(200,230,255,.25)';c.beginPath();const sx=px+rnd()*14,sy=py+rnd()*20;c.moveTo(sx,sy);c.lineTo(sx+8,sy+(mapT==='snow'?rnd()*6-3:0));c.stroke()}
     if(t===2){
       c.fillStyle='#6d6a66';c.beginPath();const k=rnd()*4;
       c.moveTo(px+3+k,py+18);c.lineTo(px+6,py+6+k);c.lineTo(px+14,py+3);c.lineTo(px+21,py+9);c.lineTo(px+20-k,py+20);c.closePath();c.fill();
-      c.fillStyle='#9a9792';c.beginPath();c.moveTo(px+7,py+8+k);c.lineTo(px+14,py+5);c.lineTo(px+18,py+10);c.lineTo(px+11,py+12);c.closePath();c.fill();
+      c.fillStyle=mapT==='snow'?'#f4f7fa':'#9a9792';c.beginPath();c.moveTo(px+7,py+8+k);c.lineTo(px+14,py+5);c.lineTo(px+18,py+10);c.lineTo(px+11,py+12);c.closePath();c.fill();
     }
   }
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -665,13 +711,15 @@ function renderTerrain(){
     for(let k=0;k<2;k++){
       const tx=x*T+5+rnd()*14,ty=y*T+5+rnd()*14,r=7+rnd()*4;
       c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.arc(tx+3,ty+4,r,0,7);c.fill();
-      c.fillStyle=`hsl(${120+rnd()*20},40%,${18+rnd()*8}%)`;c.beginPath();c.arc(tx,ty,r,0,7);c.fill();
+      c.fillStyle=P.tree();
+      if(mapT==='snow'){c.beginPath();c.moveTo(tx,ty-r-2);c.lineTo(tx+r,ty+r*0.8);c.lineTo(tx-r,ty+r*0.8);c.closePath();c.fill();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.moveTo(tx,ty-r-2);c.lineTo(tx+r*0.45,ty-r*0.1);c.lineTo(tx-r*0.45,ty-r*0.1);c.closePath();c.fill();continue}
+      c.beginPath();c.arc(tx,ty,r,0,7);c.fill();
       c.fillStyle='rgba(170,210,120,.18)';c.beginPath();c.arc(tx-r*0.3,ty-r*0.3,r*0.5,0,7);c.fill();
     }
   }
   miniT=document.createElement('canvas');miniT.width=W;miniT.height=H;
   const m=miniT.getContext('2d');
-  for(let i=0;i<N;i++){m.fillStyle=['#5b7a3a','#2c4a26','#7a7671','#3a6a8a'][map[i]];m.fillRect(i%W,(i/W)|0,1,1)}
+  for(let i=0;i<N;i++){m.fillStyle=P.mini[map[i]];m.fillRect(i%W,(i/W)|0,1,1)}
 }
 function circ(x,y,r,f,s){cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);if(f){cx.fillStyle=f;cx.fill()}if(s){cx.strokeStyle=s;cx.lineWidth=1.5;cx.stroke()}}
 function rect(x,y,w,h,f){cx.fillStyle=f;cx.fillRect(x,y,w,h)}
@@ -898,22 +946,25 @@ $('snd').onclick=()=>{audioInit();setMute(!muted);sfx('click')};
 $('mus').onclick=()=>{audioInit();setMusic(!musicOn);sfx('click')};
 addEventListener('pointerdown',audioInit);
 function diffUI(){
-  for(const el of document.querySelectorAll('#over .diff'))el.innerHTML=Object.keys(DIFF).map(k=>`<button data-diff="${k}" class="${k===diff?'sel':''}" aria-pressed="${k===diff}">${DIFF[k].n}<small>${DIFF[k].d}</small></button>`).join('');
+  for(const el of document.querySelectorAll('#over .mapsel'))el.innerHTML=Object.keys(MAPS).map(k=>`<button data-map="${k}" class="${k===mapT?'sel':''}" aria-pressed="${k===mapT}">${MAPS[k].n}<small>${MAPS[k].d}</small></button>`).join('');
+  for(const el of document.querySelectorAll('#over .diff:not(.mapsel)'))el.innerHTML=Object.keys(DIFF).map(k=>`<button data-diff="${k}" class="${k===diff?'sel':''}" aria-pressed="${k===diff}">${DIFF[k].n}<small>${DIFF[k].d}</small></button>`).join('');
 }
 $('over').addEventListener('click',ev=>{
+  const mb=ev.target.closest('[data-map]');
+  if(mb){mapT=mb.dataset.map;try{localStorage.setItem('ls-map',mapT)}catch(e){}audioInit();sfx('click');reset();hud();diffUI();return}
   const btn=ev.target.closest('[data-diff]');if(!btn)return;
   diff=btn.dataset.diff;try{localStorage.setItem('ls-diff',diff)}catch(e){}
   audioInit();sfx('click');diffUI();
 });
-function begin(){audioInit();$('over').style.display='none';reset();started=true;hud();toast(`${D().n} — 오두막과 농장부터 지어 보세요. 첫 습격까지 ${D().first}초!`)}
+function begin(){audioInit();$('over').style.display='none';reset();started=true;hud();toast(`${MAPS[mapT].n} · ${D().n} — 오두막과 농장부터 지어 보세요. 첫 습격까지 ${D().first}초!`)}
 $('go').onclick=begin;
 diffUI();
 let started=false;
 function end(win){
   state=win?'win':'lose';sfx(win?'win':'lose');
-  $('over').innerHTML=`<div class="card"><h2>${win?'성채를 <span>지켜냈다</span>':'성채가 <span>무너졌다</span>'}</h2><p>${win?`15번의 습격을 모두 막아냈습니다.`:`습격 ${wave}에서 버티지 못했습니다.`} 처치한 적 <b>${kills}</b> · 버틴 시간 <b>${Math.floor(time/60)}분 ${Math.floor(time%60)}초</b> · 난이도 <b>${D().n}</b></p><p class="lbl">난이도</p><div class="diff"></div><button id="go2">다시 하기</button></div>`;
+  $('over').innerHTML=`<div class="card"><h2>${win?'성채를 <span>지켜냈다</span>':'성채가 <span>무너졌다</span>'}</h2><p>${win?`15번의 습격을 모두 막아냈습니다.`:`습격 ${wave}에서 버티지 못했습니다.`} 처치한 적 <b>${kills}</b> · 버틴 시간 <b>${Math.floor(time/60)}분 ${Math.floor(time%60)}초</b> · 난이도 <b>${D().n}</b> · 지도 <b>${MAPS[mapT].n}</b></p><p class="lbl">난이도</p><div class="diff"></div><p class="lbl">지도</p><div class="diff mapsel"></div><button id="go2">다시 하기</button></div>`;
   diffUI();
-  $('over').style.display='grid';
+  $('over').style.display='flex';
   $('go2').onclick=begin;
 }
 
