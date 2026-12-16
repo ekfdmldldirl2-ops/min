@@ -348,7 +348,7 @@ const EDGE=['북쪽','동쪽','남쪽','서쪽'];
 const DIFF={
   easy:{n:'쉬움',d:'적이 적고 약해요. 첫 습격까지 140초',cnt:0.7,hp:0.8,dmg:0.75,first:140,gap:1.25,res:{wood:250,stone:80,iron:30,food:100,gold:60}},
   normal:{n:'보통',d:'기본 난이도. 첫 습격까지 100초',cnt:1,hp:1,dmg:1,first:100,gap:1,res:{wood:160,stone:40,iron:0,food:60,gold:30}},
-  hard:{n:'어려움',d:'더 많고 질긴 무리가 더 빨리 와요',cnt:1.35,hp:1.25,dmg:1.2,first:75,gap:0.85,res:{wood:120,stone:20,iron:0,food:40,gold:20}}
+  hard:{n:'어려움',d:'더 많고 질긴 무리가 더 빨리 와요',cnt:1.25,hp:1.18,dmg:1.12,first:80,gap:0.9,res:{wood:120,stone:20,iron:0,food:40,gold:20}}
 };
 let diff='normal';try{const v=localStorage.getItem('ls-diff');if(DIFF[v])diff=v}catch(e){}
 const D=()=>DIFF[modeT==='campaign'?MIS[mis].diff:diff];
