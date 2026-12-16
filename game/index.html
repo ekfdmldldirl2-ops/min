@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>마지막 성벽</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="숲 계곡·강 건너기·산악 협곡·설원 네 가지 지도와 쉬움·보통·어려움 난이도, 중세풍 배경 음악이 있는, 중세 성채를 지키는 실시간 전략 디펜스 게임. 나무·돌·식량·금을 모아 오두막, 농장, 성벽, 궁수탑, 병영을 짓고 업그레이드하며 창병·궁수·기사·치유사와 투석기로 사방에서 몰려오는 고블린, 고블린 궁수, 늑대 기수, 공성 망치, 트롤 무리와 5·10·15웨이브의 보스(고블린 족장, 바위 거인, 어둠의 군주)를 15웨이브 동안 막아낸다. 위에서 내려다보는 캔버스 맵과 미니맵, 건설 바가 있는 RTS 타워 디펜스. 진행 상황을 저장하고 다른 기기에서도 이어할 수 있다. 튜토리얼, 무한 모드, 최고 기록, 화살비·치유의 종·민병 소집 주문, 대장간 연구, 집결 지점, 게임 종료 통계가 있다.">
@@ -94,6 +94,41 @@ footer .sp.cd{opacity:.55}
 .kbar i{display:block;height:10px;background:var(--acc);border-radius:3px}
 #over .newrec{color:#f2d35b;font-weight:700;font-size:17px}
 @media(max-width:700px){#tut{width:180px;font-size:13px}}
+
+#more{display:contents}
+#moreBtn{display:none;font-size:20px;line-height:1;padding:0 12px}
+#cancelB{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);display:none;z-index:6;background:var(--frame);border:2px solid var(--acc);font-weight:700;min-height:44px;padding:4px 18px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation}
+html,body{overscroll-behavior:none}
+#panel{max-height:calc(100% - 20px);overflow-y:auto}
+@media(max-width:900px),(max-height:520px){
+  header{gap:3px 10px;padding:4px 8px;position:relative}
+  h1{font-size:20px}
+  #res{gap:0 10px;font-size:13px}
+  #res small{display:none}
+  #wtxt{font-size:12.5px;line-height:1.25}
+  #wave{gap:5px}
+  #wave button{min-height:36px;padding:2px 10px;font-size:13px}
+  #moreBtn{display:inline-block}
+  #more{display:none;position:absolute;right:8px;top:calc(100% + 4px);z-index:30;flex-direction:column;gap:6px;background:var(--frame);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  header.open #more{display:flex}
+  #more button{min-height:42px;text-align:left}
+  footer{padding:5px 6px calc(5px + env(safe-area-inset-bottom));gap:5px}
+  footer button{min-width:66px;padding:3px 7px;min-height:44px}
+  footer button b{font-size:13px}
+  footer small{font-size:11px}
+  #mini{width:120px;height:80px}
+  #zoom button{width:42px;height:42px}
+  #panel{width:200px;padding:8px 10px;font-size:14px}
+  #panel h3{font-size:17px}
+  #toast{font-size:13px;padding:6px 12px;max-width:calc(100% - 20px)}
+  #tut{width:190px;padding:8px 10px}
+  #tut p{font-size:13px}
+  #boss{width:min(300px,calc(100% - 300px))}
+}
+@media(max-width:600px){h1{display:none}#wtxt{flex-basis:100%}#wave{margin-left:0;width:100%}#call{margin-right:auto}}
+@media(max-height:520px){h1{display:none}#wave{margin-left:auto}#zoom{bottom:8px}#mini{bottom:8px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}footer button.hint{animation:none}}
 </style>
 </head>
@@ -102,7 +137,7 @@ footer .sp.cd{opacity:.55}
 <header>
   <h1>마지막 <span>성벽</span></h1>
   <div id="res"></div>
-  <div id="wave"><span id="wtxt">준비 중</span><button id="call">지금 소집</button><button id="mus" class="on">음악 켜짐</button><button id="snd" class="on">효과음 켜짐</button><button id="view" class="on">3D 켜짐</button><button id="save">저장</button><button id="pause">일시정지</button><button id="spd">1×</button></div>
+  <div id="wave"><span id="wtxt">준비 중</span><button id="call">지금 소집</button><button id="pause">일시정지</button><button id="spd">1×</button><button id="moreBtn" aria-label="메뉴" aria-expanded="false">⋯</button><span id="more"><button id="mus" class="on">음악 켜짐</button><button id="snd" class="on">효과음 켜짐</button><button id="view" class="on">3D 켜짐</button><button id="save">저장</button></span></div>
 </header>
 <main id="stage">
   <canvas id="cv"></canvas>
@@ -110,6 +145,7 @@ footer .sp.cd{opacity:.55}
   <div id="panel"></div>
   <div id="zoom"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button><button id="rotl" aria-label="왼쪽으로 회전">⟲</button><button id="rotr" aria-label="오른쪽으로 회전">⟳</button></div>
   <div id="toast"></div>
+  <button id="cancelB">✕ 취소</button>
   <div id="boss"><b></b><div><i></i></div></div>
   <div id="tut"></div>
   <div id="over"><div class="card">
@@ -121,6 +157,7 @@ footer .sp.cd{opacity:.55}
       <li>건물을 눌러 <b>업그레이드</b>(최대 Lv3)하면 생산량·내구도·공격력이 올라가요.</li>
       <li>병영에서 창병·궁수·기사·치유사를, 공방에서 투석기를 만들 수 있어요.</li>
       <li><b>3D 보기</b>: 휠 클릭 드래그로 회전·기울이기, <b>, .</b> 키나 ⟲⟳ 버튼으로 회전해요. V 키로 2D와 바꿔요.</li>
+      <li><b>터치</b>: 탭으로 선택·이동, <b>길게 누른 뒤 끌어서</b> 여러 병사 선택, 두 손가락으로 확대·이동·회전. 건물은 손가락으로 끌어 자리를 보고 떼면 지어져요.</li>
       <li><b>주문</b>(Z 화살비 · X 치유의 종 · C 민병 소집)과 <b>대장간</b> 연구로 위기를 넘기세요.</li>
       <li>병영을 선택한 채 우클릭하면 새 병사가 모일 <b>집결 지점</b>을 정할 수 있어요.</li>
       <li>병영을 눌러 병사를 뽑고, 드래그로 선택한 뒤 <b>우클릭</b>(터치는 탭)으로 이동시키세요.</li>
@@ -1270,6 +1307,7 @@ function drawMini(){
 let toastT=0;
 function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,3200)}
 function buildBar(){
+  setTimeout(hud,0);
   $('build').innerHTML=ORDER.map((k,i)=>`<button data-b="${k}" class="${build===k?'on':''}"><b>${i+1} ${B[k].n}</b><small>${costTxt(B[k].cost)}</small></button>`).join('')
     +'<button data-b="all"><b>Q 병사 전체</b><small>모두 선택</small></button>'
     +Object.keys(SPELLS).map(k=>`<button data-sp="${k}" class="sp ${spell===k?'on':''}"><b>${SPELLS[k].k} ${SPELLS[k].n}</b><small id="cd-${k}">${costTxt(SPELLS[k].cost)}</small></button>`).join('');
@@ -1281,6 +1319,7 @@ function hud(){
   $('wtxt').textContent=state!=='play'||!started?'':D().n+' · '+(lastWave()?`마지막 습격 · 남은 적 ${enemies.length+spawnQ.length}`:`습격 ${wave+1}${modeT==='endless'?' (무한)':'/'+MAXW}${bossOf(wave+1)?' (보스)':''} · ${Math.ceil(waveT)}초 · ${warn.map(w=>EDGE[w.e]).join(', ')}`+(enemies.length?` · 적 ${enemies.length}`:''));
   {const bs=state==='play'&&started?enemies.find(e=>E[e.t].boss&&!e.dead):null,el=$('boss');el.style.display=bs?'block':'none';if(bs){el.querySelector('b').textContent=E[bs.t].n;el.querySelector('i').style.width=Math.max(0,bs.hp/bs.max*100)+'%'}}
   $('call').disabled=lastWave()||state!=='play';
+  {const cb=$('cancelB'),on=started&&state==='play'&&(build||spell||rallyMode);cb.style.display=on?'block':'none';if(on)cb.textContent=build?`✕ ${B[build].n} 건설 취소`:spell?'✕ 주문 취소':'✕ 집결 지정 취소'}
   tutTick();tutUI();
   const hb=tutOn&&TUT[tutStep]?TUT[tutStep].b:null;
   for(const btn of $('build').children){
@@ -1480,7 +1519,7 @@ function end(win){
 /* ---------- input ---------- */
 const keys={};
 function toWorld(sx,sy){if(view3d&&R3.ok){const p=R3.pick(sx,sy);if(p)return p}return{x:cam.x+sx/cam.z,y:cam.y+sy/cam.z}}
-function panScreen(dx,dy){if(view3d&&R3.ok){const k=562/(Math.max(200,vh)*cam.z);R3.pan(-dx*k,-dy*k/Math.sin(R3.pitch))}else{cam.x-=dx/cam.z;cam.y-=dy/cam.z}clampCam()}
+function panScreen(dx,dy){if(view3d&&R3.ok){const k=R3.k();R3.pan(-dx*k,-dy*k/Math.sin(R3.pitch))}else{cam.x-=dx/cam.z;cam.y-=dy/cam.z}clampCam()}
 function zoomAt(sx,sy,f){if(view3d&&R3.ok){const cxw=cam.x+vw/2/cam.z,cyw=cam.y+vh/2/cam.z;cam.z=Math.max(0.45,Math.min(2.2,cam.z*f));cam.x=cxw-vw/2/cam.z;cam.y=cyw-vh/2/cam.z;clampCam();return}const p=toWorld(sx,sy);cam.z=Math.max(0.45,Math.min(2.2,cam.z*f));cam.x=p.x-sx/cam.z;cam.y=p.y-sy/cam.z;clampCam()}
 function clampCam(){const m=200;cam.x=Math.max(-m,Math.min(W*T-vw/cam.z+m,cam.x));cam.y=Math.max(-m,Math.min(H*T-vh/cam.z+m,cam.y))}
 function order(p){
@@ -1492,8 +1531,8 @@ function order(p){
   for(let k=0;k<6;k++)sparks.push({x:p.x,y:p.y,vx:Math.cos(k)*40,vy:Math.sin(k)*40,life:0.5,c:'#f2ead9'});
   sfx('click');
 }
-function pickAt(p){
-  let best=null,bd=14*14;
+function pickAt(p,r=14){
+  let best=null,bd=r*r;
   for(const s of soldiers){const d=(s.x-p.x)**2+(s.y-p.y)**2;if(d<bd){bd=d;best=s}}
   return best;
 }
@@ -1503,7 +1542,7 @@ cv.addEventListener('pointerdown',ev=>{
   if(!started||state!=='play')return;
   cv.setPointerCapture(ev.pointerId);
   touches.set(ev.pointerId,{x:ev.offsetX,y:ev.offsetY});
-  if(touches.size===2){const [a,b]=[...touches.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};ptr=null;return}
+  if(touches.size===2){const [a,b]=[...touches.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};if(ptr&&ptr.lp)clearTimeout(ptr.lp);ptr=null;boxS=null;return}
   const p=toWorld(ev.offsetX,ev.offsetY);
   if(ev.button===1){ptr={pan:true,lx:ev.offsetX,ly:ev.offsetY};return}
   if(ev.button===2){
@@ -1517,17 +1556,24 @@ cv.addEventListener('pointerdown',ev=>{
   if(rallyMode&&selB){selB.rally={x:p.x,y:p.y};rallyMode=false;sfx('click');toast('집결 지점을 정했어요');return}
   const touch=ev.pointerType!=='mouse';
   if(build&&!touch){place(Math.floor(p.x/T),Math.floor(p.y/T));ptr={build:true};return}
+  if(build&&touch&&build!=='wall'){hover={tx:Math.floor(p.x/T),ty:Math.floor(p.y/T)};hoverW=p;ptr={touch,buildT:true,sx:ev.offsetX,sy:ev.offsetY,lx:ev.offsetX,ly:ev.offsetY};return}
   ptr={touch,sx:ev.offsetX,sy:ev.offsetY,lx:ev.offsetX,ly:ev.offsetY,moved:false};
   if(!touch)boxS={sx:ev.offsetX,sy:ev.offsetY,ex:ev.offsetX,ey:ev.offsetY,moved:false};
+  else if(!build){const me=ptr;me.lp=setTimeout(()=>{if(ptr===me&&!me.moved&&!pinch){me.box=true;boxS={sx:me.sx,sy:me.sy,ex:me.lx,ey:me.ly,moved:true};if(navigator.vibrate)navigator.vibrate(15)}},380)}
 });
 cv.addEventListener('pointermove',ev=>{
   const p=toWorld(ev.offsetX,ev.offsetY);hover={tx:Math.floor(p.x/T),ty:Math.floor(p.y/T)};hoverW=p;
   if(touches.has(ev.pointerId))touches.set(ev.pointerId,{x:ev.offsetX,y:ev.offsetY});
-  if(pinch&&touches.size===2){const [a,b]=[...touches.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2,(a.y+b.y)/2,d/pinch.d);pinch.d=d;return}
+  if(pinch&&touches.size===2){const [a,b]=[...touches.values()],d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    if(pinch.d>0)zoomAt(mx,my,d/pinch.d);
+    if(view3d&&R3.ok){let da=an-pinch.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;R3.turn(-da)}
+    panScreen(mx-pinch.mx,my-pinch.my);pinch={d,a:an,mx,my};return}
   if(!ptr)return;
   if(ptr.build){if(build==='wall')place(hover.tx,hover.ty,true);return}
+  if(ptr.buildT){ptr.lx=ev.offsetX;ptr.ly=ev.offsetY;return}
   const dx=ev.offsetX-ptr.lx,dy=ev.offsetY-ptr.ly;
-  if(Math.hypot(ev.offsetX-ptr.sx,ev.offsetY-ptr.sy)>(ptr.touch?10:6))ptr.moved=true;
+  if(Math.hypot(ev.offsetX-ptr.sx,ev.offsetY-ptr.sy)>(ptr.touch?10:6)){ptr.moved=true;if(ptr.lp&&!ptr.box){clearTimeout(ptr.lp);ptr.lp=0}}
+  if(ptr.box){boxS.ex=ev.offsetX;boxS.ey=ev.offsetY;ptr.lx=ev.offsetX;ptr.ly=ev.offsetY;return}
   if(ptr.pan&&view3d&&R3.ok){R3.turn(dx*0.008);R3.tilt(dy*0.005)}
   else if(ptr.pan||(ptr.touch&&ptr.moved&&!(build==='wall')))panScreen(dx,dy)
   else if(ptr.touch&&build==='wall'&&ptr.moved)place(hover.tx,hover.ty,true);
@@ -1538,14 +1584,17 @@ function up(ev){
   touches.delete(ev.pointerId);
   if(pinch){if(touches.size<2)pinch=null;ptr=null;return}
   const p=ptr;ptr=null;
+  if(p&&p.lp)clearTimeout(p.lp);
   if(!p||p.build||p.pan){boxS=null;return}
   const w=toWorld(ev.offsetX,ev.offsetY);
+  if(p.buildT){if(build)place(Math.floor(w.x/T),Math.floor(w.y/T));hud();return}
+  if(p.box){p.moved=true;p.touch=false}
   if(!p.moved){
     if(build&&p.touch){place(Math.floor(w.x/T),Math.floor(w.y/T));}
     else{
-      const v3=view3d&&R3.ok,s=v3?R3.pickUnit(ev.offsetX,ev.offsetY):pickAt(w),b=v3?R3.pickB(ev.offsetX,ev.offsetY)||bAtW(w):bAtW(w);
+      const v3=view3d&&R3.ok,s=v3?R3.pickUnit(ev.offsetX,ev.offsetY,p.touch?32:20):pickAt(w,p.touch?24:14),b=v3?R3.pickB(ev.offsetX,ev.offsetY)||bAtW(w):bAtW(w);
       if(s){sel=ev.shiftKey?[...new Set([...sel,s])]:[s];selB=null}
-      else if(p.touch&&sel.length)order(w);
+      else if(p.touch&&sel.length){order(w);if(navigator.vibrate)navigator.vibrate(8)}
       else if(b){selB=b;sel=[]}
       else{sel=[];selB=null}
     }
@@ -1854,11 +1903,11 @@ const R3=(()=>{
   const rally=new TH.Group();{const p=new TH.Mesh(G.cyl,new TH.MeshLambertMaterial({color:'#3a2a1a'}));p.scale.set(.025,.9,.025);const f=new TH.Mesh(G.box,new TH.MeshLambertMaterial({color:'#d9472b'}));f.scale.set(.32,.2,.02);f.position.set(.17,.68,0);rally.add(p,f);scene.add(rally)}
 
   /* ----- 카메라 ----- */
-  let yaw=0,yawT=0,pitch=0.95,lastShadow=0;
+  let yaw=0,yawT=0,pitch=0.95,lastShadow=0,dNow=32;
   const tgt=()=>({x:(cam.x+vw/2/cam.z)/T,z:(cam.y+vh/2/cam.z)/T});
   function placeCam(){
     yaw+=(yawT-yaw)*0.18;
-    const t=tgt(),d=32/cam.z,cp=Math.cos(pitch);
+    const t=tgt(),d=Math.max(6,vh/(T*cam.z)*Math.sin(pitch)/0.69),cp=Math.cos(pitch);dNow=d;
     camera.aspect=vw/Math.max(1,vh);camera.updateProjectionMatrix();
     camera.position.set(t.x-Math.sin(yaw)*cp*d,Math.sin(pitch)*d,t.z+Math.cos(yaw)*cp*d);camera.lookAt(t.x,0,t.z);
     camera.updateMatrixWorld();
@@ -1871,7 +1920,7 @@ const R3=(()=>{
   function pick(sx,sy){v2.set(sx/vw*2-1,-(sy/vh)*2+1);rc.setFromCamera(v2,camera);if(!rc.ray.intersectPlane(plane,hitV))return null;return{x:hitV.x*T,y:hitV.z*T}}
   function proj(x,y,h){v3.set(x/T,h,y/T).project(camera);if(v3.z>1||v3.z<-1)return null;return{x:(v3.x+1)/2*vw,y:(1-v3.y)/2*vh}}
   function pickB(sx,sy){v2.set(sx/vw*2-1,-(sy/vh)*2+1);rc.setFromCamera(v2,camera);const ms=[...bm.values()].map(e=>e.m);const h=rc.intersectObjects(ms,false)[0];return h?h.object.userData.b:null}
-  function pickUnit(sx,sy){let best=null,bd=20*20;for(const s of soldiers){const p=proj(s.x,s.y,.4);if(!p)continue;const d=(p.x-sx)**2+(p.y-sy)**2;if(d<bd){bd=d;best=s}}return best}
+  function pickUnit(sx,sy,r=20){let best=null,bd=r*r;for(const s of soldiers){const p=proj(s.x,s.y,.4);if(!p)continue;const d=(p.x-sx)**2+(p.y-sy)**2;if(d<bd){bd=d;best=s}}return best}
 
   function render(){
     frame++;placeCam();
@@ -1915,7 +1964,7 @@ const R3=(()=>{
   function pan(dx,dy){const c=Math.cos(yaw),s=Math.sin(yaw);cam.x+=c*dx-s*dy;cam.y+=s*dx+c*dy}
   function show(on){gl.style.display=on?'block':'none'}
   return{ok:true,terrain,render,resize:resize3,pick,proj,pickB,pickUnit,corners,pan,show,
-    turn:d=>{yawT+=d},tilt:d=>{pitch=Math.max(0.55,Math.min(1.4,pitch+d))},get pitch(){return pitch}};
+    turn:d=>{yawT+=d},k:()=>2*0.344*T*dNow/Math.max(200,vh),tilt:d=>{pitch=Math.max(0.55,Math.min(1.4,pitch+d))},get pitch(){return pitch}};
 })();
 function draw3(){
   R3.render();
@@ -1945,6 +1994,9 @@ function setView(on){
 $('view').onclick=()=>{setView(!view3d);toast(view3d?'3D 보기 — 휠 클릭 드래그로 회전·기울이기, , . 키로 회전':'2D 보기로 바꿨어요')};
 $('rotl').onclick=()=>R3.ok&&R3.turn(-Math.PI/4);$('rotr').onclick=()=>R3.ok&&R3.turn(Math.PI/4);
 setView(view3d);
+$('moreBtn').onclick=e=>{e.stopPropagation();const h=document.querySelector('header');h.classList.toggle('open');$('moreBtn').setAttribute('aria-expanded',h.classList.contains('open'))};
+document.addEventListener('pointerdown',e=>{const h=document.querySelector('header');if(h.classList.contains('open')&&!e.target.closest('#more,#moreBtn')){h.classList.remove('open');$('moreBtn').setAttribute('aria-expanded','false')}});
+$('cancelB').onclick=()=>{build=null;spell=null;rallyMode=false;buildBar();hud()};
 /* ---------- loop ---------- */
 function resize(){dpr=Math.min(2,devicePixelRatio||1);vw=stage.clientWidth;vh=stage.clientHeight;cv.width=vw*dpr;cv.height=vh*dpr;if(R3.ok)R3.resize();if(keep)clampCam()}
 new ResizeObserver(resize).observe(stage);resize();
