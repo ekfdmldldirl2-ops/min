@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>마지막 성벽</title>
-<meta name="claude:search" content="쉬움·보통·어려움 난이도를 고를 수 있는, 중세 성채를 지키는 실시간 전략 디펜스 게임. 나무·돌·식량·금을 모아 오두막, 농장, 성벽, 궁수탑, 병영을 짓고 창병·궁수·기사를 뽑아 사방에서 몰려오는 수백 마리 고블린과 트롤 무리를 15웨이브 동안 막아낸다. 위에서 내려다보는 캔버스 맵과 미니맵, 건설 바가 있는 RTS 타워 디펜스.">
+<meta name="claude:search" content="쉬움·보통·어려움 난이도와 중세풍 배경 음악이 있는, 중세 성채를 지키는 실시간 전략 디펜스 게임. 나무·돌·식량·금을 모아 오두막, 농장, 성벽, 궁수탑, 병영을 짓고 창병·궁수·기사를 뽑아 사방에서 몰려오는 수백 마리 고블린과 트롤 무리를 15웨이브 동안 막아낸다. 위에서 내려다보는 캔버스 맵과 미니맵, 건설 바가 있는 RTS 타워 디펜스.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -65,7 +65,7 @@ footer small{color:var(--mute);font-size:12px}
 <header>
   <h1>마지막 <span>성벽</span></h1>
   <div id="res"></div>
-  <div id="wave"><span id="wtxt">준비 중</span><button id="call">지금 소집</button><button id="snd" class="on">소리 켜짐</button><button id="pause">일시정지</button><button id="spd">1×</button></div>
+  <div id="wave"><span id="wtxt">준비 중</span><button id="call">지금 소집</button><button id="mus" class="on">음악 켜짐</button><button id="snd" class="on">효과음 켜짐</button><button id="pause">일시정지</button><button id="spd">1×</button></div>
 </header>
 <main id="stage">
   <canvas id="cv"></canvas>
@@ -80,7 +80,7 @@ footer small{color:var(--mute);font-size:12px}
       <li><b>오두막</b>으로 인구를 늘리고, <b>벌목소·채석장</b>은 숲과 바위 옆에 지으세요.</li>
       <li><b>성벽</b>은 드래그해서 길게 쌓을 수 있어요. 적은 가장 약한 길을 찾아 뚫고 옵니다.</li>
       <li>병영을 눌러 병사를 뽑고, 드래그로 선택한 뒤 <b>우클릭</b>(터치는 탭)으로 이동시키세요.</li>
-      <li>단축키: 1–7 건설 · Q 병사 전체 선택 · WASD 화면 이동 · 스페이스 웨이브 소집 · P 일시정지 · M 소리</li>
+      <li>단축키: 1–7 건설 · Q 병사 전체 선택 · WASD 화면 이동 · 스페이스 웨이브 소집 · P 일시정지 · M 효과음 · N 음악</li>
     </ul>
     <p class="lbl">난이도</p><div class="diff"></div>
     <button id="go">성문을 닫아라</button>
@@ -314,20 +314,21 @@ function audioInit(){
     master=ac.createGain();master.gain.value=muted?0:0.55;master.connect(ac.destination);
     noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
     const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    musicG=ac.createGain();musicG.gain.value=musicOn?0.6:0;musicG.connect(ac.destination);setInterval(musicTick,60);
   }catch(e){ac=null}
 }
 function env(g,t,vol,a,dur){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
-function tone(type,f0,f1,dur,vol,t,a=0.005,lp=0){
+function tone(type,f0,f1,dur,vol,t,a=0.005,lp=0,dest=master){
   const o=ac.createOscillator(),g=ac.createGain();o.type=type;
   o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   env(g,t,vol,a,dur);
   if(lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.connect(f);f.connect(g)}else o.connect(g);
-  g.connect(master);o.start(t);o.stop(t+dur+0.05);
+  g.connect(dest);o.start(t);o.stop(t+dur+0.05);
 }
-function hiss(dur,vol,type,freq,t,q=1){
+function hiss(dur,vol,type,freq,t,q=1,dest=master){
   const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
   n.buffer=noiseBuf;n.playbackRate.value=0.8+Math.random()*0.4;f.type=type;f.frequency.value=freq;f.Q.value=q;
-  env(g,t,vol,0.004,dur);n.connect(f);f.connect(g);g.connect(master);
+  env(g,t,vol,0.004,dur);n.connect(f);f.connect(g);g.connect(dest);
   n.start(t,Math.random()*0.5);n.stop(t+dur+0.05);
 }
 const SND={
@@ -364,7 +365,53 @@ function sfx(name,x,y){
 function setMute(m){
   muted=m;try{localStorage.setItem('ls-mute',m?'1':'0')}catch(e){}
   if(master)master.gain.value=m?0:0.55;
-  $('snd').textContent=m?'소리 꺼짐':'소리 켜짐';$('snd').classList.toggle('on',!m);
+  $('snd').textContent=m?'효과음 꺼짐':'효과음 켜짐';$('snd').classList.toggle('on',!m);
+}
+
+/* ---------- music ---------- */
+let musicG=null,musicOn=true,mNext=0,mStep=0,mBattle=false,mDeg=4;
+try{musicOn=localStorage.getItem('ls-music')!=='0'}catch(e){}
+const MSC=[0,2,3,5,7,9,10],ROOT=146.83,PROG=[0,-1,0,4,0,3,-1,4];
+const fq=d=>{const o=Math.floor(d/7),k=MSC[((d%7)+7)%7];return ROOT*2**((k+12*o)/12)};
+function walk(ch){
+  let d=mDeg+[-2,-1,-1,0,1,1,2][Math.random()*7|0];
+  if(Math.random()<0.45){let best=d,bd=99;for(const c of ch)for(const o of[-7,0,7]){const v=c+o;if(Math.abs(v-d)<bd){bd=Math.abs(v-d);best=v}}d=best}
+  return mDeg=Math.max(-2,Math.min(9,d));
+}
+const pluck=(f,t,v,dur)=>{tone('triangle',f,f,dur,v,t,0.004,2600,musicG);tone('sine',f*2,f*2,dur*0.5,v*0.3,t,0.003,0,musicG)};
+const horn=(f,t,dur)=>tone('sawtooth',f,f,dur,0.035,t,0.06,1100,musicG);
+const drum=(t,v)=>{tone('sine',120,45,0.28,v*0.5,t,0.003,0,musicG);hiss(0.12,v*0.25,'lowpass',700,t,1,musicG)};
+function musicTick(){
+  if(!ac||!musicG)return;
+  const now=ac.currentTime;
+  if(!musicOn||document.hidden){mNext=0;return}
+  if(mNext<now)mNext=now+0.05;
+  try{
+    while(mNext<now+0.3){
+      const st=mStep%8,t=mNext;
+      if(st===0)mBattle=state==='play'&&started&&(enemies.length>0||(wave<MAXW&&waveT<8));
+      const b=mBattle,spb=b?0.25:0.36,root=PROG[Math.floor(mStep/8)%PROG.length],ch=[root,root+2,root+4];
+      if(st===0){
+        tone('sawtooth',fq(root-7),fq(root-7),spb*8,b?0.05:0.04,t,0.4,380,musicG);
+        tone('triangle',fq(root-3),fq(root-3),spb*8,0.025,t,0.6,0,musicG);
+      }
+      if(b){
+        pluck(fq(ch[[0,1,2,1,0,1,2,1][st]]),t,0.07,0.22);
+        if(st===0||st===3||st===4||st===6)drum(t,st===0?0.5:0.32);
+        if(st%2)hiss(0.05,0.05,'highpass',6000,t,1,musicG);
+        if(st%2===0&&Math.random()<0.7)horn(fq(walk(ch)+7),t,spb*2);
+      }else{
+        if(Math.random()<(st%2?0.3:0.75))pluck(fq(walk(ch)+7),t,0.085,0.9);
+        if(st===0||st===4)pluck(fq(ch[0]),t,0.06,1.2);
+      }
+      mNext+=spb;mStep++;
+    }
+  }catch(e){}
+}
+function setMusic(on){
+  musicOn=on;try{localStorage.setItem('ls-music',on?'1':'0')}catch(e){}
+  if(musicG)musicG.gain.value=on?0.6:0;
+  $('mus').textContent=on?'음악 켜짐':'음악 꺼짐';$('mus').classList.toggle('on',on);
 }
 
 /* ---------- update ---------- */
@@ -702,6 +749,7 @@ $('spd').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('spd').textContent=speed
 $('zin').onclick=()=>zoomAt(vw/2,vh/2,1.2);
 $('zout').onclick=()=>zoomAt(vw/2,vh/2,1/1.2);
 $('snd').onclick=()=>{audioInit();setMute(!muted);sfx('click')};
+$('mus').onclick=()=>{audioInit();setMusic(!musicOn);sfx('click')};
 addEventListener('pointerdown',audioInit);
 function diffUI(){
   for(const el of document.querySelectorAll('#over .diff'))el.innerHTML=Object.keys(DIFF).map(k=>`<button data-diff="${k}" class="${k===diff?'sel':''}" aria-pressed="${k===diff}">${DIFF[k].n}<small>${DIFF[k].d}</small></button>`).join('');
@@ -807,6 +855,7 @@ addEventListener('keydown',ev=>{
   else if(k===' '){ev.preventDefault();$('call').click()}
   else if(k==='p')$('pause').click();
   else if(k==='m')$('snd').click();
+  else if(k==='n')$('mus').click();
   else if((k==='delete'||k==='backspace')&&selB&&selB!==keep){const c=B[selB.type].cost;for(const r in c)res[r]+=c[r]/2;removeB(selB)}
   hud();
 });
@@ -815,7 +864,7 @@ addEventListener('keyup',ev=>{keys[ev.key]=false});
 /* ---------- loop ---------- */
 function resize(){dpr=Math.min(2,devicePixelRatio||1);vw=stage.clientWidth;vh=stage.clientHeight;cv.width=vw*dpr;cv.height=vh*dpr;if(keep)clampCam()}
 new ResizeObserver(resize).observe(stage);resize();
-setMute(muted);
+setMute(muted);setMusic(musicOn);
 reset();hud();
 let last=performance.now(),hudT=0;
 function loop(now){
