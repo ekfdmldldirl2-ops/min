@@ -185,10 +185,9 @@ html,body{overscroll-behavior:none}
   <div id="tut"></div>
   <div id="over"><div class="card">
     <h2>마지막 <span>성벽</span></h2>
-    <p>왕국은 무너졌고, 남은 건 당신의 작은 성채뿐입니다. 사방의 숲에서 고블린 무리가 몰려옵니다. <b>15번의 습격을 버티면 승리</b>, 성채가 무너지면 패배입니다.</p>
+    <p>왕국은 무너졌고, 남은 건 당신의 작은 성채뿐입니다. 사방의 숲에서 고블린 무리가 몰려옵니다. <b>15번의 습격을 버티면 승리</b>, 성채가 무너지면 패배입니다. 지형은 판마다 무작위로 바뀌어요.</p>
     <button id="guideBtn" class="ghost">게임 안내 보기 (건물·병사·조작법)</button>
     <p class="lbl">난이도</p><div class="diff"></div>
-    <p class="lbl">지도</p><div class="diff mapsel"></div>
     <p class="lbl">모드</p><div class="diff modesel"></div>
     <label class="tutl"><input type="checkbox" id="tutChk"> 튜토리얼 안내 켜기 (처음이라면 추천)</label>
     <details id="recs"><summary>내 최고 기록</summary><div></div></details>
@@ -233,19 +232,20 @@ const BINFO={
   smith:'무기·갑옷·화살촉을 연구해 모든 병사와 탑을 강하게 만들어요.',
   market:'자원을 금으로, 금을 자원으로 바꿔요. 가만히 있어도 금이 조금씩 들어와요.'
 };
-const SINFO={spear:'튼튼한 기본 근접 병사. 앞줄을 맡아요.',archer:'멀리서 화살을 쏴요. 비가 오면 사거리가 줄어요.',knight:'철로 무장한 아주 강한 근접 병사.',healer:'다친 아군을 치료해요.',catapult:'멀리 있는 무리에 범위 피해. 가까운 적은 못 맞혀요.',militia:'C 주문으로 잠깐 부르는 민병. 시간이 지나면 흩어져요.',hero:'성채에서 한 명만 부를 수 있어요. 레벨이 오르고 R 키로 회전 베기를 써요.'};
+const SINFO={spear:'튼튼한 기본 근접 병사. 앞줄을 맡아요.',archer:'멀리서 화살을 쏴요. 비가 오면 사거리가 줄어요.',knight:'철로 무장한 아주 강한 근접 병사.',xbow:'철 석궁으로 멀리서 강한 화살을 쏴요. 느리지만 한 발이 아파요.',shield:'철 방패로 받는 피해를 절반으로 줄이는 탱커. 앞줄에서 적을 붙잡아요.',healer:'다친 아군을 치료해요.',catapult:'멀리 있는 무리에 범위 피해. 가까운 적은 못 맞혀요.',militia:'C 주문으로 잠깐 부르는 민병. 시간이 지나면 흩어져요.',hero:'성채에서 한 명만 부를 수 있어요. 레벨이 오르고 R 키로 회전 베기를 써요.'};
 const BT={mine:10,house:6,farm:7,lumber:7,quarry:9,wall:1.2,tower:8,barracks:14,workshop:16,smith:14,market:12};
 const garCap=b=>b.bt<1?0:b.type==='keep'?6+2*(b.lv-1):b.type==='tower'?1+b.lv:0;
 const canGar=s=>s.type!=='hero'&&s.type!=='catapult'&&s.type!=='militia';
 const SEASONS=[{n:'봄',farm:1,eat:1,d:'농장 생산 보통'},{n:'여름',farm:1.25,eat:1,d:'농장 생산 +25%'},{n:'가을',farm:1.5,eat:1,d:'수확철! 농장 생산 +50%'},{n:'겨울',farm:0.2,eat:1.4,d:'농장 생산 -80%, 식량 소비 +40% — 미리 비축하세요'}];
-const SEASON_LEN=90;
+const SEASON_LEN=90,DAYLEN=120;
+const nightAt=t=>{const ph=(t%DAYLEN)/DAYLEN;return Math.max(0,Math.min(1,Math.min(ph-0.62,0.97-ph)/0.06))};
 const seasonI=()=>Math.floor(time/SEASON_LEN)%4;
 let lastSeason=0,starveT=0,menuOn=false,guideOn=false;
 const ro=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로')};
 const lack=c=>Object.keys(c).filter(k=>res[k]<c[k]).map(k=>`${RES.find(r=>r[0]===k)[1]} ${Math.ceil(c[k]-res[k])}`).join(', ')+' 더 필요';
 const KEYS=['1','2','3','4','5','6','7','8','9','0','-'];
 const ORDER=['house','farm','lumber','quarry','mine','wall','tower','barracks','workshop','smith','market'];
-const TRAIN={barracks:['spear','archer','knight','healer'],workshop:['catapult']};
+const TRAIN={barracks:['spear','archer','knight','healer','xbow','shield'],workshop:['catapult']};
 const S={
   spear:{n:'창병',hp:150,dmg:14,range:16,rate:0.9,spd:60,cost:{food:25,gold:10},t:5,col:'#3b6fd1'},
   archer:{n:'궁수',hp:70,dmg:9,range:150,rate:1.1,spd:60,cost:{wood:20,food:20,gold:15},t:6,col:'#2f8a7a'},
@@ -253,6 +253,8 @@ const S={
   healer:{n:'치유사',hp:60,dmg:0,heal:14,range:80,rate:1.2,spd:60,cost:{food:20,gold:30},t:6,col:'#e8e2d0'},
   militia:{n:'민병',hp:90,dmg:9,range:16,rate:0.9,spd:62,cost:{},t:0,col:'#9a6a3a'},
   hero:{n:'영웅',hp:900,dmg:40,range:20,rate:0.75,spd:80,cost:{food:100,gold:150},t:0,col:'#e0b23a'},
+  xbow:{n:'석궁병',hp:90,dmg:30,range:175,rate:2.1,spd:56,cost:{wood:30,gold:25,iron:15},t:8,col:'#55708f'},
+  shield:{n:'방패병',hp:520,dmg:10,range:16,rate:1.1,spd:50,arm:0.5,cost:{food:35,gold:20,iron:25},t:8,col:'#7d8a9a'},
   catapult:{n:'투석기',hp:220,dmg:45,range:270,min:55,rate:3.5,spd:30,cost:{wood:80,stone:40,gold:35,iron:15},t:12,col:'#8a5a2e'}
 };
 const E={
@@ -341,13 +343,13 @@ let mapT='forest';try{const v=localStorage.getItem('ls-map');if(MAPS[v])mapT=v}c
 const solid=i=>map[i]>=3;
 function gen(){
   map=new Uint8Array(N);
-  const f=mix(),r=mix(),w=mix(),c=mix(),kx=W/2|0,ky=H/2|0,M=mapT;
+  const f=mix(),r=mix(),w=mix(),c=mix(),kx=W/2|0,ky=H/2|0,M=mapT,jw=(rnd()-.5)*.08,jr=(rnd()-.5)*.06,jf=(rnd()-.5)*.1,jc=(rnd()-.5)*.05;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const i=y*W+x,d=Math.hypot(x-kx,y-ky);let t=0;
-    if(M==='snow'){if(w[i]>0.7&&d>14)t=3;else if(r[i]>0.57&&d>6)t=2;else if(f[i]>0.63&&d>6)t=1}
-    else if(M==='canyon'){if(c[i]>0.56&&d>8)t=4;else if(r[i]>0.63&&d>6)t=2;else if(f[i]>0.58&&d>6)t=1}
-    else if(M==='river'){if(w[i]>0.74&&d>24)t=3;else if(r[i]>0.64&&d>6)t=2;else if(f[i]>0.56&&d>6)t=1}
-    else{if(w[i]>0.66&&d>14)t=3;else if(r[i]>0.64&&d>6)t=2;else if(f[i]>0.56&&d>6)t=1}
+    if(M==='snow'){if(w[i]>jw+0.7&&d>14)t=3;else if(r[i]>jr+0.57&&d>6)t=2;else if(f[i]>jf+0.63&&d>6)t=1}
+    else if(M==='canyon'){if(c[i]>jc+0.56&&d>8)t=4;else if(r[i]>jr+0.63&&d>6)t=2;else if(f[i]>jf+0.58&&d>6)t=1}
+    else if(M==='river'){if(w[i]>jw+0.74&&d>24)t=3;else if(r[i]>jr+0.64&&d>6)t=2;else if(f[i]>jf+0.56&&d>6)t=1}
+    else{if(w[i]>jw+0.66&&d>14)t=3;else if(r[i]>jr+0.64&&d>6)t=2;else if(f[i]>jf+0.56&&d>6)t=1}
     map[i]=t;
   }
   const clump=(cx0,cy0,rad,t)=>{for(let y=cy0-rad;y<=cy0+rad;y++)for(let x=cx0-rad;x<=cx0+rad;x++)if(x>=0&&y>=0&&x<W&&y<H&&Math.hypot(x-cx0,y-cy0)<=rad+rnd()*0.8)map[y*W+x]=t};
@@ -454,7 +456,7 @@ function tileCost(i){
 const passE=i=>map[i]<3&&!occ[i];
 function flow(){
   dist.fill(Infinity);const h=new Heap();
-  for(let j=0;j<3;j++)for(let i=0;i<3;i++){const k=(keep.y+j)*W+keep.x+i;dist[k]=0;h.push(0,k)}
+  for(const b of blds)for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++){const k=(b.y+j)*W+b.x+i;dist[k]=0;h.push(0,k)}
   while(h.a.length){
     const [d,i]=h.pop();if(d>dist[i])continue;
     const x=i%W,y=(i/W)|0;
@@ -893,14 +895,14 @@ function garIn(b,list){
 }
 function garNear(b){
   const cxp=(b.x+b.w/2)*T,cyp=(b.y+b.h/2)*T;
-  const list=soldiers.filter(s=>canGar(s)&&Math.hypot(s.x-cxp,s.y-cyp)<12*T).sort((a,c)=>(a.type==='archer'?0:1)-(c.type==='archer'?0:1)||Math.hypot(a.x-cxp,a.y-cyp)-Math.hypot(c.x-cxp,c.y-cyp));
+  const list=soldiers.filter(s=>canGar(s)&&Math.hypot(s.x-cxp,s.y-cyp)<12*T).sort((a,c)=>(a.type==='archer'||a.type==='xbow'?0:1)-(c.type==='archer'||c.type==='xbow'?0:1)||Math.hypot(a.x-cxp,a.y-cyp)-Math.hypot(c.x-cxp,c.y-cyp));
   const n=garIn(b,list);toast(n?`병사 ${n}명이 ${ro(B[b.type].n)} 들어가요`:garCap(b)-b.gar.length<=0?'자리가 꽉 찼어요':'근처에 들어갈 병사가 없어요');
 }
 function formLine(a,c){
   if(!sel.length)return;
   const dx=c.x-a.x,dy=c.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
   let nx=-uy,ny=ux;const kx=(keep.x+1.5)*T-(a.x+c.x)/2,ky=(keep.y+1.5)*T-(a.y+c.y)/2;if(nx*kx+ny*ky<0){nx=-nx;ny=-ny}
-  const rk=t=>t==='spear'||t==='knight'||t==='hero'||t==='militia'?0:t==='archer'?1:2;
+  const rk=t=>t==='shield'?-1:t==='spear'||t==='knight'||t==='hero'||t==='militia'?0:t==='archer'||t==='xbow'?1:2;
   const ss=sel.slice().sort((p,q)=>rk(p.type)-rk(q.type)),n=ss.length,per=Math.max(1,Math.min(n,Math.floor(L/15)+1)),rows=Math.ceil(n/per);
   ss.forEach((s,i)=>{const r=(i/per)|0,inRow=r<rows-1?per:n-r*per,j=i-r*per,t=inRow>1?(j/(inRow-1)-0.5)*Math.min(L,(inRow-1)*15)+0:0;
     s.hx=(a.x+c.x)/2+ux*t+nx*r*15;s.hy=(a.y+c.y)/2+uy*t+ny*r*15;s.mode='move';s.tgB=null});
@@ -955,7 +957,7 @@ function updEnemies(dt){
     const s=d.ignoreS||d.range?null:nearest(sh,e.x,e.y,e.r+40);
     if(s){
       const dd=Math.hypot(s.x-e.x,s.y-e.y);
-      if(dd<=e.r+12){e.a=Math.atan2(s.y-e.y,s.x-e.x);if(e.cool<=0){e.cool=d.rate;s.hp-=d.dmg*D().dmg*armF();s.flash=0.12;sfx('hit',s.x,s.y)}}
+      if(dd<=e.r+12){e.a=Math.atan2(s.y-e.y,s.x-e.x);if(e.cool<=0){e.cool=d.rate;s.hp-=d.dmg*D().dmg*armF()*(S[s.type].arm||1);s.flash=0.12;sfx('hit',s.x,s.y)}}
       else step(e,s.x,s.y,d.spd,dt,true);
       continue;
     }
@@ -1004,7 +1006,7 @@ function bossAct(e,d,dt){
     e.slc=(e.slc??2)-dt;
     if(e.slc<=0&&nearest(sh,e.x,e.y,d.slam.r)){
       e.slc=d.slam.cd;
-      query(sh,e.x,e.y,d.slam.r,u=>{if(Math.hypot(u.x-e.x,u.y-e.y)<=d.slam.r){u.hp-=d.slam.dmg*D().dmg*armF();u.flash=0.2}});
+      query(sh,e.x,e.y,d.slam.r,u=>{if(Math.hypot(u.x-e.x,u.y-e.y)<=d.slam.r){u.hp-=d.slam.dmg*D().dmg*armF()*(S[u.type].arm||1);u.flash=0.2}});
       for(let k=0;k<28;k++){const a=k/28*6.28;sparks.push({x:e.x,y:e.y,vx:Math.cos(a)*d.slam.r*1.8,vy:Math.sin(a)*d.slam.r*1.8,life:0.55,c:'#c8b89a'})}
       sfx('boom',e.x,e.y);
     }
@@ -1069,14 +1071,14 @@ function updSoldiers(dt){
       }
       s.fire-=dt;continue;
     }
-    const rg=s.type==='archer'?d.range*WXF[wx].rng:d.range,aggro=s.type==='archer'?rg:s.type==='hero'?160:120;
+    const rgd=s.type==='archer'||s.type==='xbow',rg=rgd?d.range*WXF[wx].rng:d.range,aggro=rgd?rg:s.type==='hero'?160:120;
     if(s.type==='hero'){s.spin-=dt;if(!nearest(eh,s.x,s.y,150))s.hp=Math.min(s.max,s.hp+8*dt)}
     const t=nearest(eh,s.x,s.y,aggro);
     if(t&&Math.hypot(t.x-s.hx,t.y-s.hy)<aggro+60){
       const dd=Math.hypot(t.x-s.x,t.y-s.y);
       if(dd<=rg+t.r){
         s.a=Math.atan2(t.y-s.y,t.x-s.x);
-        if(s.cool<=0){s.cool=d.rate;if(s.type==='archer')shoot(s.x,s.y,t,d.dmg*wpnF(),'a');else{hurtE(t,d.dmg*wpnF()*(s.type==='hero'?heroF():1),s);sfx('hit',t.x,t.y)}}
+        if(s.cool<=0){s.cool=d.rate;if(rgd)shoot(s.x,s.y,t,d.dmg*wpnF(),'a');else{hurtE(t,d.dmg*wpnF()*(s.type==='hero'?heroF():1),s);sfx('hit',t.x,t.y)}}
       }else step(s,t.x,t.y,d.spd,dt,false);
     }else if(Math.hypot(s.hx-s.x,s.hy-s.y)>3)step(s,s.hx,s.hy,d.spd,dt,false);
   }
@@ -1095,7 +1097,7 @@ function updBuildings(dt){
       for(const s of b.gar){
         s.hp=Math.min(s.max,s.hp+6*dt);s.cool-=dt;
         if(s.cool<=0&&S[s.type].dmg){const t=nearest(eh,cxp,cyp,r);
-          if(t){const ar=s.type==='archer';s.cool=S[s.type].rate*(ar?1:1.3);shoot(cxp+(Math.random()-.5)*b.w*T*0.6,cyp-(b===keep?40:HT.tower-4),t,(ar?S.archer.dmg*1.3:S[s.type].dmg*0.6)*wpnF(),'a')}else s.cool=0.3}
+          if(t){const ar=s.type==='archer'||s.type==='xbow';s.cool=S[s.type].rate*(ar?1:1.3);shoot(cxp+(Math.random()-.5)*b.w*T*0.6,cyp-(b===keep?40:HT.tower-4),t,(ar?S[s.type].dmg*1.3:S[s.type].dmg*0.6)*wpnF(),'a')}else s.cool=0.3}
       }
     }
     if(d.range){
@@ -1134,7 +1136,7 @@ function updArrows(dt){
       a.done=true;if(!alive)continue;
       if(a.kind!=='e')hurtE(t,a.dmg);
       else if(isB){t.hp-=a.dmg;t.hit=0.15;if(t.hp<=0)removeB(t)}
-      else{t.hp-=a.dmg*armF();t.flash=0.12}
+      else{t.hp-=a.dmg*armF()*(S[t.type]&&S[t.type].arm||1);t.flash=0.12}
     }else{a.x+=dx/d*s;a.y+=dy/d*s}
   }
 }
@@ -1425,6 +1427,8 @@ function drawS(s){
     if(s.type==='healer'){cx.strokeStyle='#8a5a2e';cx.beginPath();cx.moveTo(s.x+6,s.y+4);cx.lineTo(s.x+6,s.y-14);cx.stroke();ball(s.x+6,s.y-15,2.8,'#9fe8b0')}
     if(s.type==='archer'){cx.strokeStyle='#8a5a2e';cx.beginPath();cx.arc(s.x+ca*5,s.y+sa*5-2,7,s.a-1.2,s.a+1.2);cx.stroke();cx.strokeStyle='rgba(240,230,210,.6)';cx.lineWidth=0.8;const a1=s.a-1.2,a2=s.a+1.2;cx.beginPath();cx.moveTo(s.x+ca*5+Math.cos(a1)*7,s.y+sa*5-2+Math.sin(a1)*7);cx.lineTo(s.x+ca*5+Math.cos(a2)*7,s.y+sa*5-2+Math.sin(a2)*7);cx.stroke()}
     if(s.type==='hero'){cx.strokeStyle='#f4f1e8';cx.lineWidth=3;cx.beginPath();cx.moveTo(s.x+ca*5,s.y+sa*5-1);cx.lineTo(s.x+ca*24,s.y+sa*24-8);cx.stroke();cx.strokeStyle='#f2d35b';cx.lineWidth=2;cx.beginPath();cx.moveTo(s.x+ca*7-sa*4,s.y+sa*7+ca*3-2);cx.lineTo(s.x+ca*7+sa*4,s.y+sa*7-ca*3-2);cx.stroke()}
+    if(s.type==='xbow'){cx.strokeStyle='#4a3420';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(s.x-ca*2,s.y-sa*2-2);cx.lineTo(s.x+ca*13,s.y+sa*13-4);cx.stroke();cx.strokeStyle='#c8ccd4';cx.lineWidth=2;cx.beginPath();cx.moveTo(s.x+ca*11-sa*7,s.y+sa*11+ca*5-4);cx.lineTo(s.x+ca*11+sa*7,s.y+sa*11-ca*5-4);cx.stroke()}
+    if(s.type==='shield'){cx.strokeStyle='#e8e8ee';cx.lineWidth=2;cx.beginPath();cx.moveTo(s.x+ca*3-sa*5,s.y+sa*3+ca*4-1);cx.lineTo(s.x+ca*12-sa*5,s.y+sa*12+ca*4-5);cx.stroke()}
     if(s.type==='knight'){cx.strokeStyle='#e8e8ee';cx.lineWidth=2.2;cx.beginPath();cx.moveTo(s.x+ca*5,s.y+sa*5-1);cx.lineTo(s.x+ca*19,s.y+sa*19-6);cx.stroke()}
   };
   if(sa<0)weapon();
@@ -1437,7 +1441,10 @@ function drawS(s){
   if(s.type==='knight'){rect(s.x-r*.4,s.y-r*1.0,r*.8,1.5,'#2a2e36');poly([s.x-1.5,s.y-r*1.5,s.x+1.5,s.y-r*1.5,s.x,s.y-r*2.1],'#d9472b')}
   if(s.type==='healer'){ball(s.x,s.y-r*1.1,r*.5,'#efe9da');rect(s.x-1,s.y-3,2,6,'#4caf6a');rect(s.x-3,s.y-1,6,2,'#4caf6a')}
   if(s.type==='militia')rect(s.x-r*.6,s.y-r*1.35,r*1.2,2,'#c9a560');
+  if(s.type==='xbow'){ball(s.x,s.y-r*1.1,r*.5,'#8a96a6');rect(s.x-r*.55,s.y-r*1.05,r*1.1,1.5,'#4a5260')}
+  if(s.type==='shield')ball(s.x,s.y-r*1.1,r*.52,'#9aa4b2');
   if(sa>=0)weapon();
+  if(s.type==='shield'){const px=s.x+ca*6,py=s.y+sa*6;rect(px-5,py-9,10,13,'#5a6472');rect(px-4,py-8,8,11,'#9aa4b2');rect(px-1,py-7,2,9,'#d9472b');rect(px-3.5,py-3,7,2,'#d9472b')}
   if(s.type==='knight'){ball(s.x-Math.sin(s.a)*7-2,s.y+ca*4,4.5,'#d9472b');rect(s.x-Math.sin(s.a)*7-3,s.y+ca*4-3,2,6,'#f2d35b')}
   if(s.type==='healer'&&s.healT>0&&s.healTo){cx.strokeStyle='rgba(120,230,140,.8)';cx.lineWidth=2;cx.beginPath();cx.moveTo(s.x+6,s.y-15);cx.lineTo(s.healTo.x,s.healTo.y);cx.stroke();circ(s.healTo.x,s.healTo.y,9,null,'rgba(120,230,140,.8)')}
   if(s.hp<s.max){rect(s.x-8,s.y-r*2-6,16,3,'#1b1714');rect(s.x-8,s.y-r*2-6,16*s.hp/s.max,3,'#7fb069')}
@@ -1565,7 +1572,9 @@ function draw(){
   for(const p of sparks){cx.globalAlpha=p.life;circ(p.x,p.y,2.5,p.c)}
   cx.globalAlpha=1;
   if(night>0.03){
-    cx.fillStyle=`rgba(10,16,44,${0.45*night})`;cx.fillRect(cam.x-60,cam.y-60,vw/z+120,vh/z+120);
+    cx.fillStyle=`rgba(10,16,44,${0.3*night})`;cx.fillRect(cam.x-60,cam.y-60,vw/z+120,vh/z+120);
+    cx.lineWidth=2;cx.globalAlpha=0.85*night;for(const u of soldiers)if(vis(u)){cx.strokeStyle='#8fd0ff';cx.beginPath();cx.ellipse(u.x,u.y,11,6,0,0,7);cx.stroke()}
+    for(const e of enemies)if(vis(e)){cx.strokeStyle='#ff6a4a';cx.beginPath();cx.ellipse(e.x,e.y,e.r+4,(e.r+4)*.55,0,0,7);cx.stroke()}cx.globalAlpha=1;
     cx.globalCompositeOperation='lighter';
     for(const b of blds){const gx=(b.x+b.w/2)*T,gy=(b.y+b.h)*T-(HT[b.type]||10)*0.45;if(!vis({x:gx,y:gy})||b.type==='wall'||b.type==='farm')continue;
       cx.globalAlpha=0.2*night;circ(gx,gy,16+b.w*7,'#ff9a3a');cx.globalAlpha=0.35*night;circ(gx,gy,5+b.w*2,'#ffd08a')}
@@ -1606,7 +1615,7 @@ function buildBar(){
 function hud(){
   const c=cap(),ld=idle();
   $('res').innerHTML=RES.map(([k,n,col])=>`<span><i style="background:${col}"></i>${n} ${Math.floor(res[k])}</span>`).join('')
-    +`<span>인구 ${pop+armyN()}/${c} <small>(놀고 있는 일꾼 ${ld})</small></span>`+(started?`<span title="${SEASONS[seasonI()].d}">${SEASONS[seasonI()].n} <small>${Math.ceil(SEASON_LEN-time%SEASON_LEN)}초${res.food<1?' · 굶주림!':''}</small></span>`:'');
+    +`<span>인구 ${pop+armyN()}/${c} <small>(놀고 있는 일꾼 ${ld})</small></span>`+(started?`<span title="${SEASONS[seasonI()].d}">${SEASONS[seasonI()].n} · ${nightAt(time)>0.5?'밤':'낮'} <small>${Math.ceil(SEASON_LEN-time%SEASON_LEN)}초${res.food<1?' · 굶주림!':''}</small></span>`:'');
   $('wtxt').textContent=state!=='play'||!started?'':D().n+' · '+(lastWave()?`마지막 습격 · 남은 적 ${enemies.length+spawnQ.length}`:`습격 ${wave+1}${modeT==='endless'?' (무한)':'/'+MAXW}${bossOf(wave+1)?' (보스)':''} · ${Math.ceil(waveT)}초 · ${warn.map(w=>EDGE[w.e]).join(', ')}`+(enemies.length?` · 적 ${enemies.length}`:''));
   if(started&&state==='play'&&wx!=='clear')$('wtxt').textContent+=' · '+WXF[wx].n;
   {const bs=state==='play'&&started?enemies.find(e=>E[e.t].boss&&!e.dead):null,el=$('boss');el.style.display=bs?'block':'none';if(bs){el.querySelector('b').textContent=E[bs.t].n;el.querySelector('i').style.width=Math.max(0,bs.hp/bs.max*100)+'%'}}
@@ -1712,7 +1721,8 @@ $('over').addEventListener('click',ev=>{
   diff=btn.dataset.diff;try{localStorage.setItem('ls-diff',diff)}catch(e){}
   audioInit();sfx('click');diffUI();
 });
-function begin(){audioInit();$('over').style.display='none';reset();started=true;tutOn=tutPref;tutStep=0;lastTut='';hud();menuOpen(false);toast(`${MAPS[mapT].n} · ${D().n} — 오두막과 농장부터 지어 보세요. 첫 습격까지 ${D().first}초! (Esc: 메뉴)`)}
+let forceMap=null;
+function begin(){audioInit();$('over').style.display='none';{const ks=Object.keys(MAPS);let m=forceMap||ks[Math.random()*ks.length|0];if(!forceMap&&m===mapT&&Math.random()<0.6)m=ks[(ks.indexOf(m)+1+(Math.random()*3|0))%ks.length];mapT=m}reset();started=true;tutOn=tutPref;tutStep=0;lastTut='';hud();menuOpen(false);toast(`이번 지형: ${MAPS[mapT].n} (${MAPS[mapT].d}) · ${D().n} — 오두막과 농장부터 지어 보세요. 첫 습격까지 ${D().first}초! (Esc: 메뉴)`)}
 const OVER0=$('over').innerHTML;
 function bindTitle(){
   $('go').onclick=begin;
@@ -1751,7 +1761,7 @@ $('guideH').onclick=()=>guideOpen(true);
 function guideOpen(on){
   guideOn=!!on;const el=$('guide');el.style.display=guideOn?'flex':'none';if(!guideOn)return;
   const bl=['keep',...ORDER].map(k=>`<div><b>${B[k].n}${ORDER.includes(k)?` <small style="display:inline">${KEYS[ORDER.indexOf(k)]} 키</small>`:''}</b><small>${k==='keep'?'처음부터 있어요':costTxt(B[k].cost)+(B[k].work?' · 일꾼 '+B[k].work:'')}</small>${BINFO[k]}</div>`).join('');
-  const sl=['spear','archer','knight','healer','catapult','hero','militia'].map(k=>`<div><b>${S[k].n}</b><small>${k==='militia'?'C 주문':costTxt(S[k].cost)} · 체력 ${S[k].hp}</small>${SINFO[k]}</div>`).join('');
+  const sl=['spear','archer','xbow','shield','knight','healer','catapult','hero','militia'].map(k=>`<div><b>${S[k].n}</b><small>${k==='militia'?'C 주문':costTxt(S[k].cost)} · 체력 ${S[k].hp}</small>${SINFO[k]}</div>`).join('');
   el.innerHTML=`<div class="card"><div class="top"><h3>게임 안내</h3><button data-g="x">닫기 (Esc)</button></div>
   <p>왕국은 무너졌고 남은 건 작은 성채뿐이에요. 사방에서 몰려오는 무리를 <b>15번의 습격</b> 동안 막아내면 승리, 성채가 무너지면 패배예요.</p>
   <h4>기본 흐름</h4><ul>
@@ -1889,7 +1899,7 @@ function end(win){
     +`<div class="stats">${fig.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`
     +(achNew.length?'<p class="lbl">이번 판에 얻은 업적</p><div class="achs">'+achNew.map(i=>`<span class="ach got"><b>${ACH[i].n}</b><small>${ACH[i].d}</small></span>`).join('')+'</div>':'')
     +(ks.length?'<p class="lbl">처치한 적</p>'+ks.map(([t,n])=>`<div class="kbar"><span>${eName(t)}</span><i style="width:${n/mx*100}%"></i><span>${n}</span></div>`).join(''):'')
-    +'<p class="lbl">난이도</p><div class="diff"></div><p class="lbl">지도</p><div class="diff mapsel"></div><p class="lbl">모드</p><div class="diff modesel"></div><button id="go2">다시 하기</button></div>';
+    +'<p class="lbl">난이도</p><div class="diff"></div><p class="lbl">모드</p><div class="diff modesel"></div><button id="go2">다시 하기</button></div>';
   diffUI();
   $('over').style.display='flex';$('over').scrollTop=0;
   $('go2').onclick=begin;
@@ -2221,7 +2231,7 @@ const R3=(()=>{
   const SP=pool(G.sph,9000),BX=pool(G.boxc,9000),CY=pool(G.cylc,2500),CO=pool(G.conec,5000);
   const GW=pool(G.sph,900,new TH.MeshBasicMaterial({transparent:true,blending:TH.AdditiveBlending,depthWrite:false}));
   const WP=pool(G.sph,900,new TH.MeshBasicMaterial({transparent:true,opacity:.75,depthWrite:false}));
-  const RG=pool(G.ring,800,new TH.MeshBasicMaterial({transparent:true,opacity:.7,depthWrite:false}));
+  const RG=pool(G.ring,2400,new TH.MeshBasicMaterial({transparent:true,opacity:.7,depthWrite:false}));
   const DC=pool(G.disc,800,new TH.MeshBasicMaterial({transparent:true,opacity:.5,depthWrite:false}));
   function P(pl,x,y,z,sx,sy,sz,ry,c,rz=0,rx=0){if(pl.n>=pl.cap)return;o3.position.set(x,y,z);o3.rotation.set(rx,ry,rz);o3.scale.set(sx,sy,sz);o3.updateMatrix();pl.m.setMatrixAt(pl.n,o3.matrix);pl.m.setColorAt(pl.n,col(c));pl.n++}
 
@@ -2237,7 +2247,7 @@ const R3=(()=>{
       P(SP,x+fx*ex-fx*.05,.66+ey,z+fz*ex-fz*.05,.1,.1,.1,0,'#6a4a2c');
       return;
     }
-    const k=s.type==='knight'?1.2:s.type==='hero'?1.45:1,sw=Math.sin(now*10+s.x*.3)*0.05,dark=s.type==='knight'?'#5a5f68':s.type==='hero'?'#4a3a1a':'#3a2e24';
+    const k=s.type==='knight'?1.2:s.type==='hero'?1.45:s.type==='shield'?1.12:1,sw=Math.sin(now*10+s.x*.3)*0.05,dark=s.type==='knight'?'#5a5f68':s.type==='hero'?'#4a3a1a':'#3a2e24';
     if(s.type==='hero'){P(RG,x,.03,z,.55+Math.sin(now*3)*.04,1,.55+Math.sin(now*3)*.04,0,'#f2d35b');if(s.spin>0){const r=1.2+(0.5-s.spin)*3;P(RG,x,.12,z,r,1,r,0,'#f2ead9')}
       P(BX,x-fx*.17*k,.42*k,z-fz*.17*k,.05,.5*k,.34*k,ry,'#a8321c')}
     P(BX,x+lx*.07+fx*sw,.12*k,z+lz*.07+fz*sw,.07,.24*k,.07,ry,dark);
@@ -2261,6 +2271,12 @@ const R3=(()=>{
       const [wx2,wy2,wz2]=at(.38,.26,.5*k);P(BX,wx2,wy2,wz2,.8,.06,.1,ry,'#f4f1e8',.25);
       const [gx,gy,gz]=at(.05,.26,.42*k);P(BX,gx,gy,gz,.06,.06,.24,ry,'#f2d35b',.25);
       P(CO,x,.85*k,z,.1*k,.09*k,.1*k,ry,'#f2d35b');
+    }else if(s.type==='xbow'){
+      const [cxx,cyy,czz]=at(.22,.08,.47);P(BX,cxx,cyy,czz,.42,.05,.05,ry,'#4a3420');const [lx2,ly2,lz2]=at(.36,.08,.47);P(BX,lx2,ly2,lz2,.05,.04,.4,ry,'#c8ccd4');
+      P(CY,x,.74,z,.13,.05,.13,0,'#8a96a6');P(SP,x,.71,z,.115,.08,.115,0,'#8a96a6');
+    }else if(s.type==='shield'){
+      const [sx2,sy2,sz2]=at(.2,0,.4*k);P(BX,sx2,sy2,sz2,.05,.42,.34,ry,'#9aa4b2');const [sx3,sy3,sz3]=at(.23,0,.4*k);P(BX,sx3,sy3,sz3,.02,.3,.06,ry,'#d9472b');
+      const [wx3,wy3,wz3]=at(.15,-.2,.4*k);P(BX,wx3,wy3,wz3,.4,.04,.05,ry,'#e8e8ee',.2);P(SP,x,.72*k,z,.125*k,.09*k,.125*k,0,'#9aa4b2');
     }else if(s.type==='healer'){
       const [hx,hy,hz]=at(0,.22,.45);P(BX,hx,hy,hz,.03,.9,.03,ry,'#8a5a2e');P(SP,hx,.93,hz,.06,.06,.06,0,'#9fe8b0');
       P(CO,x,.77,z,.125,.15,.125,ry,'#efe9da');P(BX,x+fx*.17,.4,z+fz*.17,.02,.12,.04,ry,'#4caf6a');
@@ -2342,8 +2358,8 @@ const R3=(()=>{
     frame++;placeCam();
     const now=performance.now()/1000;
     {const n=night,cl=wx==='rain'?0.4:wx==='snow'?0.18:0;
-     sun.intensity=2.3*(1-0.72*n)*(1-cl*0.7);sun.color.copy(SUNC).lerp(MOONC,n);
-     hemi.intensity=1.25*(1-0.5*n)*(1-cl*0.25);hemi.color.copy(SKYC).lerp(NSKYC,n);
+     sun.intensity=2.3*(1-0.5*n)*(1-cl*0.7);sun.color.copy(SUNC).lerp(MOONC,n);
+     hemi.intensity=1.25*(1-0.25*n)*(1-cl*0.25);for(const pl of [SP,BX,CY,CO])pl.m.material.emissive.setScalar(0.07*n);hemi.color.copy(SKYC).lerp(NSKYC,n);
      scene.background.copy(BG).lerp(NBG,n);scene.fog.color.copy(scene.background)}
     for(const b of blds){let e=bm.get(b);if(!e||e.lv!==b.lv){if(e){scene.remove(e.m);e.m.geometry.dispose()}e={m:makeB(b),lv:b.lv};bm.set(b,e);scene.add(e.m)}e.f=frame;
       e.m.position.x=b.x+(b.hit>0?(Math.random()-.5)*.05:0);e.m.scale.y=b.bt<1?0.06+0.94*b.bt:1}
@@ -2353,6 +2369,7 @@ const R3=(()=>{
     const ss=new Set(sel);
     for(const s of soldiers)soldier(s,now,ss.has(s));
     for(const e of enemies)if(!e.dead)enemy(e,now);
+    if(night>0.15){for(const u of soldiers)P(RG,u.x/T,.04,u.y/T,u.type==='catapult'?.7:.45,1,u.type==='catapult'?.7:.45,0,'#7fc4ff');for(const e of enemies)if(!e.dead){const r=e.r/T*1.5+.1;P(RG,e.x/T,.04,e.y/T,r,1,r,0,'#ff5a3a')}}
     for(const a of arrows){
       if(a.kind==='b'||a.kind==='eb'){const big=a.kind==='eb',h=Math.sin(Math.min(1,a.p)*Math.PI)*Math.hypot(a.tx-a.sx,a.ty-a.sy)*0.3/T;P(SP,a.x/T,.35+h,a.y/T,big?.32:.13,big?.3:.13,big?.32:.13,0,big?'#6f6a62':'#8f8a80');continue}
       const dx=a.tx-a.x,dy=a.ty-a.y,dist=Math.hypot(dx,dy);
@@ -2441,13 +2458,13 @@ function loop(now){
   if(view3d&&R3.ok){if(keys[',']||keys['<'])R3.turn(-1.6*raw);if(keys['.']||keys['>'])R3.turn(1.6*raw)}
   clampCam();
   if(started&&!paused&&!evt&&!menuOn)for(let i=0;i<speed;i++)update(raw);
-  {const tgt=started&&state==='play'&&(enemies.length||spawnQ.length)?1:0;night+=(tgt-night)*Math.min(1,raw*0.5)}
+  {const tgt=started&&state==='play'?nightAt(time):0;night+=(tgt-night)*Math.min(1,raw*2)}
   draw();
   hudT-=raw;if(hudT<=0){hudT=0.2;hud()}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.game={menuOpen,guideOpen,showTitle,garNear,ungar,formLine,demolish,get menuOn(){return menuOn},get blds(){return blds},get sel(){return sel},set sel(v){sel=v},get soldiers(){return soldiers},get keep(){return keep},get time(){return time},set time(v){time=v},seasonI,armyN,summonHero,whirl,trade,chooseEvt,openEvt,get evt(){return evt},get heroS(){return heroS},get ach(){return ach},setWx:v=>{wx=v},get night(){return night},flowT:()=>{const a=performance.now();flow();const b=performance.now();eh=hash(enemies);const c=performance.now();econ(0.016);return [b-a,c-b,performance.now()-c]},dbg:()=>({arrows:arrows.length,decals:decals.length,sparks:sparks.length,nanE:enemies.filter(e=>!(e.x>=0)).length,spawnQ:spawnQ.length}),get state(){return{wave,enemies:enemies.length,soldiers:soldiers.length,res,pop,state,blds:blds.length}},update,startWave,place:(t,x,y)=>{build=t;place(x,y)},train:k=>{const b=blds.find(b=>TRAIN[b.type]&&TRAIN[b.type].includes(k));if(b){pay(S[k].cost);pop--;b.q.push(k)}},rally:(x,y)=>{for(const b of blds)if(TRAIN[b.type])b.rally={x,y}},start:()=>$('go').click(),cast:(k,x,y)=>castSpell(k,x!==undefined?{x,y}:null),research,get tech(){return tech},get stats(){return stats},get cds(){return cds},keepXY:()=>({x:(keep.x+1.5)*T,y:(keep.y+1.5)*T}),setMode:m=>{modeT=m},get tut(){return{on:tutOn,step:tutStep}},peek:(t,dx=0)=>{const d=E[t];enemies.push({t,x:(keep.x+1.5)*T+dx,y:(keep.y+6)*T,hp:d.hp,max:d.hp,cool:9,a:Math.PI/2,r:d.r,flash:0})},upAll:t=>{for(const b of blds.slice())if(b.type===t)doUp(b,true)},auto:t=>{const d=B[t];for(let r=3;r<30;r++)for(let k=0;k<40;k++){const a=Math.random()*7,x=Math.round(keep.x+1+Math.cos(a)*r),y=Math.round(keep.y+1+Math.sin(a)*r);if(canPlace(t,x,y)&&(!d.near||nearEff(x,y,d.w,d.h,d.near)>0.6)){build=t;place(x+((d.w-1)>>1),y+((d.h-1)>>1));return true}}return false}};
+window.game={setMap:m=>{forceMap=m},peekAt:(t,x,y)=>{const d=E[t];enemies.push({t,x,y,hp:d.hp,max:d.hp,cool:1,a:0,r:d.r,flash:0})},menuOpen,guideOpen,showTitle,garNear,ungar,formLine,demolish,get menuOn(){return menuOn},get blds(){return blds},get sel(){return sel},set sel(v){sel=v},get soldiers(){return soldiers},get keep(){return keep},get time(){return time},set time(v){time=v},seasonI,armyN,summonHero,whirl,trade,chooseEvt,openEvt,get evt(){return evt},get heroS(){return heroS},get ach(){return ach},setWx:v=>{wx=v},get night(){return night},flowT:()=>{const a=performance.now();flow();const b=performance.now();eh=hash(enemies);const c=performance.now();econ(0.016);return [b-a,c-b,performance.now()-c]},dbg:()=>({arrows:arrows.length,decals:decals.length,sparks:sparks.length,nanE:enemies.filter(e=>!(e.x>=0)).length,spawnQ:spawnQ.length}),get state(){return{wave,enemies:enemies.length,soldiers:soldiers.length,res,pop,state,blds:blds.length}},update,startWave,place:(t,x,y)=>{build=t;place(x,y)},train:k=>{const b=blds.find(b=>TRAIN[b.type]&&TRAIN[b.type].includes(k));if(b){pay(S[k].cost);pop--;b.q.push(k)}},rally:(x,y)=>{for(const b of blds)if(TRAIN[b.type])b.rally={x,y}},start:()=>$('go').click(),cast:(k,x,y)=>castSpell(k,x!==undefined?{x,y}:null),research,get tech(){return tech},get stats(){return stats},get cds(){return cds},keepXY:()=>({x:(keep.x+1.5)*T,y:(keep.y+1.5)*T}),setMode:m=>{modeT=m},get tut(){return{on:tutOn,step:tutStep}},peek:(t,dx=0)=>{const d=E[t];enemies.push({t,x:(keep.x+1.5)*T+dx,y:(keep.y+6)*T,hp:d.hp,max:d.hp,cool:9,a:Math.PI/2,r:d.r,flash:0})},upAll:t=>{for(const b of blds.slice())if(b.type===t)doUp(b,true)},auto:t=>{const d=B[t];for(let r=3;r<30;r++)for(let k=0;k<40;k++){const a=Math.random()*7,x=Math.round(keep.x+1+Math.cos(a)*r),y=Math.round(keep.y+1+Math.sin(a)*r);if(canPlace(t,x,y)&&(!d.near||nearEff(x,y,d.w,d.h,d.near)>0.6)){build=t;place(x+((d.w-1)>>1),y+((d.h-1)>>1));return true}}return false}};
 }
 </script>
 </body>
