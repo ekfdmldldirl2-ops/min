@@ -142,6 +142,25 @@ html,body{overscroll-behavior:none}
 #evt p{margin:0 0 12px;color:var(--mute)}
 #evt .row{display:flex;flex-direction:column;gap:8px}
 #evt button{text-align:left;min-height:44px}
+#menu,#guide{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,12,10,.62);z-index:40;padding:14px}
+#menu .card,#guide .card{background:var(--frame);border:2px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6);max-height:100%;overflow-y:auto}
+#menu .card{width:min(340px,100%);display:flex;flex-direction:column;gap:8px}
+#menu h3,#guide h3{margin:0 0 2px;font:28px/1.1 "Black Han Sans",sans-serif}
+#menu p,#guide p,#guide li{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+#menu button{min-height:46px;font-size:16px;font-weight:700}
+#menu button.go{background:var(--acc);border-color:var(--acc)}
+#menu button.warn{border-color:#d9472b;color:#ffb4a0}
+#guide .card{width:min(780px,100%)}
+#guide h4{margin:14px 0 6px;font-size:16px;color:#f2d35b}
+#guide ul{margin:0;padding-left:18px}
+#guide b{color:var(--ink)}
+#guide .gt{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+#guide .gt div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--mute);line-height:1.45}
+#guide .gt b{display:block;font-size:15px}
+#guide .gt small{display:block;color:#c9b98f;font-size:12px}
+#guide .top{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-16px;background:var(--frame);padding:4px 0 8px;margin-top:-4px}
+#over .ghost{background:var(--panel);border-color:var(--line);font-size:15px;padding:8px 16px;margin:4px 0 14px}
+#panel .info{color:#d8ccb4;font-size:12.5px;line-height:1.45;margin:4px 0 6px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}footer button.hint{animation:none}}
 </style>
 </head>
@@ -150,7 +169,7 @@ html,body{overscroll-behavior:none}
 <header>
   <h1>마지막 <span>성벽</span></h1>
   <div id="res"></div>
-  <div id="wave"><span id="wtxt">준비 중</span><button id="call">지금 소집</button><button id="pause">일시정지</button><button id="spd">1×</button><button id="moreBtn" aria-label="메뉴" aria-expanded="false">⋯</button><span id="more"><button id="mus" class="on">음악 켜짐</button><button id="snd" class="on">효과음 켜짐</button><button id="view" class="on">3D 켜짐</button><button id="save">저장</button></span></div>
+  <div id="wave"><span id="wtxt">준비 중</span><button id="call">지금 소집</button><button id="pause">일시정지</button><button id="spd">1×</button><button id="moreBtn" aria-label="메뉴" aria-expanded="false">⋯</button><span id="more"><button id="menuB">메뉴 (Esc)</button><button id="guideH">안내</button><button id="mus" class="on">음악 켜짐</button><button id="snd" class="on">효과음 켜짐</button><button id="view" class="on">3D 켜짐</button><button id="save">저장</button></span></div>
 </header>
 <main id="stage">
   <canvas id="cv"></canvas>
@@ -160,25 +179,14 @@ html,body{overscroll-behavior:none}
   <div id="toast"></div>
   <button id="cancelB">✕ 취소</button>
   <div id="evt"></div>
+  <div id="menu"></div>
+  <div id="guide"></div>
   <div id="boss"><b></b><div><i></i></div></div>
   <div id="tut"></div>
   <div id="over"><div class="card">
     <h2>마지막 <span>성벽</span></h2>
     <p>왕국은 무너졌고, 남은 건 당신의 작은 성채뿐입니다. 사방의 숲에서 고블린 무리가 몰려옵니다. <b>15번의 습격을 버티면 승리</b>, 성채가 무너지면 패배입니다.</p>
-    <ul>
-      <li><b>오두막</b>으로 인구를 늘리고, <b>벌목소·채석장</b>은 숲과 바위 옆에 지으세요.</li>
-      <li><b>성벽</b>은 드래그해서 길게 쌓을 수 있어요. 적은 가장 약한 길을 찾아 뚫고 옵니다.</li>
-      <li>건물을 눌러 <b>업그레이드</b>(최대 Lv3)하면 생산량·내구도·공격력이 올라가요.</li>
-      <li>병영에서 창병·궁수·기사·치유사를, 공방에서 투석기를 만들 수 있어요.</li>
-      <li>성채에서 <b>영웅</b>을 부르면 적을 쓰러뜨릴수록 강해지고, R 키로 회전 베기를 써요. <b>시장</b>(0번)에서는 자원을 바꿀 수 있어요.</li>
-      <li>습격 사이에는 <b>무작위 사건</b>이 생기고, 습격 때는 밤이 되며 비나 눈이 오기도 해요.</li>
-      <li><b>3D 보기</b>: 휠 클릭 드래그로 회전·기울이기, <b>, .</b> 키나 ⟲⟳ 버튼으로 회전해요. V 키로 2D와 바꿔요.</li>
-      <li><b>터치</b>: 탭으로 선택·이동, <b>길게 누른 뒤 끌어서</b> 여러 병사 선택, 두 손가락으로 확대·이동·회전. 건물은 손가락으로 끌어 자리를 보고 떼면 지어져요.</li>
-      <li><b>주문</b>(Z 화살비 · X 치유의 종 · C 민병 소집)과 <b>대장간</b> 연구로 위기를 넘기세요.</li>
-      <li>병영을 선택한 채 우클릭하면 새 병사가 모일 <b>집결 지점</b>을 정할 수 있어요.</li>
-      <li>병영을 눌러 병사를 뽑고, 드래그로 선택한 뒤 <b>우클릭</b>(터치는 탭)으로 이동시키세요.</li>
-      <li>단축키: 1–9 건설 · Z/X/C 주문 · Q 병사 전체 선택 · WASD 화면 이동 · 스페이스 웨이브 소집 · U 업그레이드 · Ctrl+S 저장 · P 일시정지 · M 효과음 · N 음악</li>
-    </ul>
+    <button id="guideBtn" class="ghost">게임 안내 보기 (건물·병사·조작법)</button>
     <p class="lbl">난이도</p><div class="diff"></div>
     <p class="lbl">지도</p><div class="diff mapsel"></div>
     <p class="lbl">모드</p><div class="diff modesel"></div>
@@ -210,6 +218,29 @@ const B={
   smith:{n:'대장간',w:2,h:2,hp:400,cost:{wood:100,stone:80},d:'무기·갑옷·화살촉 연구'},
   market:{n:'시장',w:2,h:2,hp:350,cost:{wood:90,stone:30},d:'자원 교환 · 금 수입'}
 };
+const BINFO={
+  keep:'왕국의 심장이에요. 무너지면 패배해요. 스스로 화살을 쏘고, 병사를 주둔시키면 더 많이 쏘아요. 영웅도 여기서 불러요.',
+  house:'주민이 사는 집이에요. 인구 한도를 5 늘려요. 식량이 있으면 주민이 5초마다 한 명씩 늘어요.',
+  farm:'일꾼 2명이 식량을 길러요. 가을에 가장 많이 나고 겨울에는 거의 자라지 않아요.',
+  lumber:'일꾼 2명이 주변 숲에서 나무를 베요. 숲이 가까울수록 효율(%)이 높아요.',
+  quarry:'일꾼 3명이 주변 바위에서 돌을 캐요. 바위가 가까울수록 효율(%)이 높아요.',
+  wall:'적의 길을 막아요. 드래그해서 길게 쌓아요. 적은 가장 약한 곳을 찾아 부수고 들어와요.',
+  tower:'사거리 안의 적에게 화살을 쏘는 방어탑이에요. 병사를 2명까지 주둔시키면 화살을 더 쏘아요.',
+  barracks:'창병·궁수·기사·치유사를 훈련해요. 병사 한 명마다 일꾼 한 명이 필요해요.',
+  workshop:'멀리 있는 무리에 돌을 날리는 투석기를 만들어요.',
+  smith:'무기·갑옷·화살촉을 연구해 모든 병사와 탑을 강하게 만들어요.',
+  market:'자원을 금으로, 금을 자원으로 바꿔요. 가만히 있어도 금이 조금씩 들어와요.'
+};
+const SINFO={spear:'튼튼한 기본 근접 병사. 앞줄을 맡아요.',archer:'멀리서 화살을 쏴요. 비가 오면 사거리가 줄어요.',knight:'비싸지만 아주 강한 근접 병사.',healer:'다친 아군을 치료해요.',catapult:'멀리 있는 무리에 범위 피해. 가까운 적은 못 맞혀요.',militia:'C 주문으로 잠깐 부르는 민병. 시간이 지나면 흩어져요.',hero:'성채에서 한 명만 부를 수 있어요. 레벨이 오르고 R 키로 회전 베기를 써요.'};
+const BT={house:6,farm:7,lumber:7,quarry:9,wall:1.2,tower:8,barracks:14,workshop:16,smith:14,market:12};
+const garCap=b=>b.bt<1?0:b.type==='keep'?6+2*(b.lv-1):b.type==='tower'?1+b.lv:0;
+const canGar=s=>s.type!=='hero'&&s.type!=='catapult'&&s.type!=='militia';
+const SEASONS=[{n:'봄',farm:1,eat:1,d:'농장 생산 보통'},{n:'여름',farm:1.25,eat:1,d:'농장 생산 +25%'},{n:'가을',farm:1.5,eat:1,d:'수확철! 농장 생산 +50%'},{n:'겨울',farm:0.2,eat:1.4,d:'농장 생산 -80%, 식량 소비 +40% — 미리 비축하세요'}];
+const SEASON_LEN=90;
+const seasonI=()=>Math.floor(time/SEASON_LEN)%4;
+let lastSeason=0,starveT=0,menuOn=false,guideOn=false;
+const ro=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로')};
+const lack=c=>Object.keys(c).filter(k=>res[k]<c[k]).map(k=>`${RES.find(r=>r[0]===k)[1]} ${Math.ceil(c[k]-res[k])}`).join(', ')+' 더 필요';
 const ORDER=['house','farm','lumber','quarry','wall','tower','barracks','workshop','smith','market'];
 const TRAIN={barracks:['spear','archer','knight','healer'],workshop:['catapult']};
 const S={
@@ -351,7 +382,7 @@ function reset(){
   res={...D().res};pop=6;wave=0;waveT=D().first;nextId=0;time=0;growT=0;kills=0;alarmT=0;
   sel=[];selB=null;build=null;state='play';
   tech={wpn:0,arm:0,arw:0};cds={rain:0,bell:0,mil:0};spell=null;rallyMode=false;zones=[];stats=newStats();flags={};
-  seenE.clear();wx='clear';heroS={has:false,lv:1,xp:0,rev:0,cd:0};evt=null;evtW=0;evtAt=0;achNew=[];evtUI();
+  seenE.clear();lastSeason=0;starveT=0;wx='clear';heroS={has:false,lv:1,xp:0,rev:0,cd:0};evt=null;evtW=0;evtAt=0;achNew=[];evtUI();
   keep=addB('keep',(W/2|0)-1,(H/2|0)-1);
   for(let i=0;i<3;i++){const x=(keep.x+0.5+i)*T,y=(keep.y+4)*T;soldiers.push({type:'spear',x,y,hx:x,hy:y,mode:'hold',hp:S.spear.hp,max:S.spear.hp,cool:0,a:Math.PI/2,flash:0})}
   warn=pickEdges(1);
@@ -362,7 +393,7 @@ function reset(){
 }
 
 function addB(type,x,y){
-  const d=B[type],b={id:++nextId,type,x,y,w:d.w,h:d.h,hp:d.hp,max:d.hp,work:0,cool:0,q:[],qt:0,eff:1,hit:0,lv:1};
+  const d=B[type],b={id:++nextId,type,x,y,w:d.w,h:d.h,hp:d.hp,max:d.hp,work:0,cool:0,q:[],qt:0,eff:1,hit:0,lv:1,bt:1,gar:[],doneT:-99};
   if(d.near)b.eff=nearEff(x,y,d.w,d.h,d.near);
   for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)occ[(y+j)*W+x+i]=b.id;
   blds.push(b);bmap.set(b.id,b);dirty=true;
@@ -376,6 +407,7 @@ function nearEff(x,y,w,h,kind){
 }
 function removeB(b,demol){
   if(!demol&&stats)stats.lostB++;
+  if(b.gar&&b.gar.length){if(!demol&&b!==keep)toast(`${jo(B[b.type].n,'이','가')} 무너져 주둔 병사 ${b.gar.length}명이 밖으로 나왔어요`);ungar(b)}
   for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++)occ[(b.y+j)*W+b.x+i]=0;
   blds.splice(blds.indexOf(b),1);bmap.delete(b.id);dirty=true;
   for(let k=0;k<10;k++)sparks.push({x:(b.x+Math.random()*b.w)*T,y:(b.y+Math.random()*b.h)*T,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,life:0.8,c:'#8a8178'});
@@ -401,8 +433,8 @@ function place(tx,ty,quiet){
   const d=B[build];
   const x=tx-((d.w-1)>>1),y=ty-((d.h-1)>>1);
   if(!canPlace(build,x,y)){if(!quiet){toast('여기에는 지을 수 없어요');sfx('err')}return}
-  if(!afford(d.cost)){if(!quiet){toast('자원이 부족해요');sfx('err')}return}
-  pay(d.cost);addB(build,x,y);stats.built++;if(build==='wall')stats.walls++;sfx(build==='wall'||build==='tower'?'stone':'place');
+  if(!afford(d.cost)){if(!quiet){toast('자원이 부족해요 — '+lack(d.cost));sfx('err')}return}
+  pay(d.cost);{const nb=addB(build,x,y);nb.bt=0;nb.hp=Math.max(1,nb.max*0.1)}stats.built++;if(build==='wall')stats.walls++;sfx(build==='wall'||build==='tower'?'stone':'place');
   if(build!=='wall'&&!keys.Shift){build=null;buildBar()}
 }
 
@@ -475,7 +507,7 @@ function startWave(){
   list.forEach((t,i)=>spawnQ.push({at:time+(i/list.length)*span,t,w:edges[i%edges.length],m:hm}));
   if(boss)spawnQ.push({at:time+span*0.5,t:boss,w:edges[0]});
   spawnQ.sort((a,b)=>a.at-b.at);
-  {const r=Math.random(),pr=mapT==='snow'?{snow:0.65}:mapT==='canyon'?{rain:0.15}:{rain:0.35};wx=w<2?'clear':r<(pr.snow||0)?'snow':r<(pr.rain||0)?'rain':'clear'}
+  {const r=Math.random(),wi=seasonI()===3,pr=wi?{snow:0.75}:mapT==='snow'?{snow:0.4}:mapT==='canyon'?{rain:0.15}:{rain:0.35};wx=w<2?'clear':r<(pr.snow||0)?'snow':r<(pr.rain||0)?'rain':'clear'}
   sfx('horn');
   if(boss){sfx('roar');toast(`보스 습격! ${jo(E[boss].n,'이','가')} ${EDGE[edges[0].e]}에서 다가옵니다 — 그 밖에 ${list.length}마리`)}else
   toast(`습격 ${w} — ${edges.map(e=>EDGE[e.e]).join(', ')}에서 ${list.length}마리가 옵니다!`+(nw.length?` 새로운 적: ${nw.map(t=>E[t].n).join(', ')}`:''));
@@ -825,23 +857,72 @@ function saveRecs(){
   if(sdb)sdb.doc(`data/users/${uid}/records`).set({data:JSON.stringify(recs),at:Date.now()}).catch(()=>{});
 }
 
+/* ---------- construction / garrison / formation ---------- */
+function updConstr(dt){
+  let n=0;for(const b of blds)if(b.bt<1)n++;if(!n)return;
+  const pw=(1+0.2*Math.min(idle(),12))/Math.sqrt(n);
+  for(const b of blds)if(b.bt<1){
+    const k=Math.min(1-b.bt,dt*pw/(BT[b.type]||5));b.bt+=k;b.hp=Math.min(b.max,b.hp+b.max*0.9*k);
+    if(b.bt>=0.999){b.bt=1;b.doneT=time;if(b.type!=='wall')sfx('place',(b.x+b.w/2)*T,(b.y+b.h/2)*T)}
+  }
+}
+const refundF=b=>b.bt<1||time-b.doneT<30?1:0.5;
+function demolish(b){
+  if(!b||b===keep)return;const f=refundF(b),c=B[b.type].cost;
+  for(const k in c)res[k]+=Math.floor(c[k]*f);
+  toast(b.bt<1?`${B[b.type].n} 건설을 취소했어요 — 전액 환불`:`${jo(B[b.type].n,'을','를')} 철거했어요 — ${f===1?'전액':'절반'} 환불`);
+  removeB(b,true);
+}
+function ungar(b){
+  const n=b.gar.length;
+  b.gar.forEach((s,i)=>{const a=i/Math.max(1,n)*Math.PI+Math.PI*0.1;s.gin=0;s.x=(b.x+b.w/2)*T+Math.cos(a)*(b.w*T*0.5+8);s.y=(b.y+b.h)*T+6+Math.sin(a)*12;s.hx=s.x;s.hy=s.y+14;s.mode='move';soldiers.push(s)});
+  b.gar=[];
+}
+function garIn(b,list){
+  let room=garCap(b)-b.gar.length-soldiers.filter(s=>s.mode==='enter'&&s.tgB===b).length,n=0;
+  for(const s of list){if(room<=0)break;if(!canGar(s)||s.mode==='enter')continue;s.mode='enter';s.tgB=b;room--;n++}
+  return n;
+}
+function garNear(b){
+  const cxp=(b.x+b.w/2)*T,cyp=(b.y+b.h/2)*T;
+  const list=soldiers.filter(s=>canGar(s)&&Math.hypot(s.x-cxp,s.y-cyp)<12*T).sort((a,c)=>(a.type==='archer'?0:1)-(c.type==='archer'?0:1)||Math.hypot(a.x-cxp,a.y-cyp)-Math.hypot(c.x-cxp,c.y-cyp));
+  const n=garIn(b,list);toast(n?`병사 ${n}명이 ${ro(B[b.type].n)} 들어가요`:garCap(b)-b.gar.length<=0?'자리가 꽉 찼어요':'근처에 들어갈 병사가 없어요');
+}
+function formLine(a,c){
+  if(!sel.length)return;
+  const dx=c.x-a.x,dy=c.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+  let nx=-uy,ny=ux;const kx=(keep.x+1.5)*T-(a.x+c.x)/2,ky=(keep.y+1.5)*T-(a.y+c.y)/2;if(nx*kx+ny*ky<0){nx=-nx;ny=-ny}
+  const rk=t=>t==='spear'||t==='knight'||t==='hero'||t==='militia'?0:t==='archer'?1:2;
+  const ss=sel.slice().sort((p,q)=>rk(p.type)-rk(q.type)),n=ss.length,per=Math.max(1,Math.min(n,Math.floor(L/15)+1)),rows=Math.ceil(n/per);
+  ss.forEach((s,i)=>{const r=(i/per)|0,inRow=r<rows-1?per:n-r*per,j=i-r*per,t=inRow>1?(j/(inRow-1)-0.5)*Math.min(L,(inRow-1)*15)+0:0;
+    s.hx=(a.x+c.x)/2+ux*t+nx*r*15;s.hy=(a.y+c.y)/2+uy*t+ny*r*15;s.mode='move';s.tgB=null});
+  flags.moved=true;sfx('click');toast(`병사 ${n}명이 ${rows}줄 대형으로 서요 (앞줄 근접 · 뒷줄 원거리)`);
+}
+function ovl(){
+  if(ptr&&ptr.fm&&ptr.moved){cx.strokeStyle='#f2d35b';cx.lineWidth=3;cx.setLineDash([8,5]);cx.beginPath();cx.moveTo(ptr.sx,ptr.sy);cx.lineTo(ptr.lx,ptr.ly);cx.stroke();cx.setLineDash([]);
+    cx.fillStyle='#f2d35b';cx.font='bold 13px "Noto Sans KR",sans-serif';cx.textAlign='center';cx.fillText('대형 '+sel.length+'명',(ptr.sx+ptr.lx)/2,(ptr.sy+ptr.ly)/2-10)}
+}
+
 /* ---------- update ---------- */
 function econ(dt){
   let free=pop;
   for(const b of blds){
+    if(b.bt<1){b.work=0;continue}
     const need=B[b.type].work||0;b.work=Math.min(need,free);free-=b.work;
     if(b.type==='lumber')res.wood+=b.work*0.34*b.eff*lvF(b,0.5)*dt;
     else if(b.type==='quarry')res.stone+=b.work*0.24*b.eff*lvF(b,0.5)*dt;
-    else if(b.type==='farm')res.food+=b.work*0.5*lvF(b,0.5)*(mapT==='snow'?0.7:1)*dt;
+    else if(b.type==='farm')res.food+=b.work*0.5*lvF(b,0.5)*(mapT==='snow'?0.7:1)*SEASONS[seasonI()].farm*dt;
     else if(b.type==='market')res.gold+=0.4*lvF(b,0.5)*dt;
   }
   res.gold+=(0.25+pop*0.05)*dt;
-  res.food=Math.max(0,res.food-armyN()*0.03*dt);
+  {const fr=Math.max(0,free)*(blds.some(b=>b.bt<1)?0.5:1);res.wood+=fr*0.1*dt;res.food+=fr*0.05*dt}
+  res.food=Math.max(0,res.food-(armyN()*0.03+pop*0.012)*SEASONS[seasonI()].eat*dt);
+  if(res.food<=0.01){starveT+=dt;if(starveT>=15){starveT=0;if(pop>2){pop--;toast('식량이 바닥나 주민 한 명이 떠났어요! 농장을 늘리세요');sfx('err')}}}else starveT=0;
   growT+=dt;
   if(growT>=5){growT=0;if(pop+armyN()<cap()&&res.food>=8){pop++;res.food-=8}}
 }
-const armyN=()=>soldiers.reduce((n,s)=>n+(s.type!=='militia'&&s.type!=='hero'),0);
-const cap=()=>5+blds.reduce((s,b)=>s+(b.type==='house'||b.type==='keep'?5*b.lv:0),0);
+const armyN=()=>soldiers.reduce((n,s)=>n+(s.type!=='militia'&&s.type!=='hero'),0)+blds.reduce((n,b)=>n+b.gar.length,0);
+const cap=()=>5+blds.reduce((s,b)=>s+((b.type==='house'||b.type==='keep')&&b.bt>=1?5*b.lv:0),0);
 const idle=()=>pop-blds.reduce((s,b)=>s+b.work,0);
 
 function hurtE(e,d,src){
@@ -958,6 +1039,10 @@ function updSoldiers(dt){
     const d=S[s.type];s.cool-=dt;s.flash-=dt;
     s.healT-=dt;
     if(s.life!==undefined){s.life-=dt;if(s.life<=0){s.hp=0;s.exp=true;continue}}
+    if(s.mode==='enter'){const b=s.tgB;
+      if(!b||!bmap.has(b.id)||b.gar.length>=garCap(b)){s.mode='hold';s.hx=s.x;s.hy=s.y;s.tgB=null;continue}
+      if(rectDist(b,s.x,s.y)<8){s.gin=1;s.tgB=null;b.gar.push(s);s.cool=0;sfx('click',s.x,s.y)}else step(s,(b.x+b.w/2)*T,(b.y+b.h/2)*T,d.spd,dt,false);
+      continue}
     if(s.mode==='move'){if(step(s,s.hx,s.hy,d.spd,dt,false))s.mode='hold';continue}
     if(s.type==='healer'){
       let tg=null,lo=1;
@@ -994,6 +1079,16 @@ function updSoldiers(dt){
 function updBuildings(dt){
   for(const b of blds){
     b.hit-=dt;const d=B[b.type];
+    if(b.bt<1)continue;
+    if(b.gar.length&&b.gar.some(s=>s.hp<=0))b.gar=b.gar.filter(s=>s.hp>0);
+    if(b.gar.length){
+      const cxp=(b.x+b.w/2)*T,cyp=(b.y+b.h/2)*T,r=rangeOf(b)+T*0.5;
+      for(const s of b.gar){
+        s.hp=Math.min(s.max,s.hp+6*dt);s.cool-=dt;
+        if(s.cool<=0&&S[s.type].dmg){const t=nearest(eh,cxp,cyp,r);
+          if(t){const ar=s.type==='archer';s.cool=S[s.type].rate*(ar?1:1.3);shoot(cxp+(Math.random()-.5)*b.w*T*0.6,cyp-(b===keep?40:HT.tower-4),t,(ar?S.archer.dmg*1.3:S[s.type].dmg*0.6)*wpnF(),'a')}else s.cool=0.3}
+      }
+    }
     if(d.range){
       b.cool-=dt;
       if(b.cool<=0){
@@ -1036,7 +1131,8 @@ function updArrows(dt){
 }
 function update(dt){
   if(state!=='play')return;
-  time+=dt;econ(dt);
+  time+=dt;econ(dt);updConstr(dt);
+  {const si=seasonI();if(si!==lastSeason){lastSeason=si;const se=SEASONS[si];toast(`${se.n}이 왔어요 — ${se.d}`);if(si===3&&!enemies.length)wx='snow';else if(si===0&&wx==='snow'&&!enemies.length)wx='clear'}}
   if(!lastWave()){if(tutOn&&wave===0&&tutStep<6)waveT=Math.max(waveT,25);waveT-=dt;if(waveT<=0)startWave()}
   for(const k in cds)cds[k]=Math.max(0,cds[k]-dt);
   heroTick(dt);
@@ -1050,7 +1146,7 @@ function update(dt){
   enemies=enemies.filter(e=>!e.dead);
   if(pendE.length){enemies.push(...pendE);pendE.length=0}
   for(const s of soldiers)if(s.hp<=0&&!s.exp){decals.push({x:s.x,y:s.y,r:6,life:25,c:1});if(s.type==='hero'){heroS.rev=45;toast('영웅이 쓰러졌어요 — 45초 뒤 성채에서 다시 일어나요');sfx('collapse',s.x,s.y)}else stats.lostS++}
-  soldiers=soldiers.filter(s=>s.hp>0);sel=sel.filter(s=>s.hp>0);
+  soldiers=soldiers.filter(s=>s.hp>0&&!s.gin);sel=sel.filter(s=>s.hp>0&&!s.gin);
   arrows=arrows.filter(a=>!a.done);
   for(const d of decals)d.life-=dt;decals=decals.filter(d=>d.life>0);
   for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}sparks=sparks.filter(p=>p.life>0);
@@ -1166,6 +1262,15 @@ function flag(x,y,h,c){cx.strokeStyle='#3a2a1a';cx.lineWidth=1.5;cx.beginPath();
   const wv=Math.sin(performance.now()/260+x)*2;poly([x,y-h,x+13,y-h+3+wv,x,y-h+8],c)}
 const HT={market:30,keep:66,house:34,farm:6,lumber:22,quarry:8,wall:21,tower:48,barracks:34,workshop:40,smith:46};
 function drawB(b){
+  if(b.bt>=1)return drawB0(b);
+  const x=b.x*T,y=b.y*T,w=b.w*T,h=b.h*T;
+  rect(x+1,y+1,w-2,h-2,'#7a5a3a');for(let k=4;k<h-2;k+=6)rect(x+2,y+k,w-4,1.2,'#5a3e26');
+  cx.save();cx.globalAlpha=0.3+0.5*b.bt;cx.beginPath();cx.rect(x-20,y+h-(h+HT[b.type]+20)*b.bt-2,w+40,(h+HT[b.type]+20)*b.bt+4);cx.clip();drawB0({...b,bt:1,hp:b.max,hit:0,q:[],gar:[]});cx.restore();
+  for(const px of [x+2,x+w-3])rect(px,y+h-HT[b.type]*0.9-6,1.5,HT[b.type]*0.9+6,'#c49a5a');
+  rect(x,y-HT[b.type]-8,w,5,'#1b1714');rect(x,y-HT[b.type]-8,w*b.bt,5,'#e0a04a');
+  if(selB===b){cx.setLineDash([4,3]);cx.strokeStyle='#f2ead9';cx.lineWidth=2;cx.strokeRect(x-2,y-HT[b.type]-2,w+4,h+HT[b.type]+4);cx.setLineDash([])}
+}
+function drawB0(b){
   const x=b.x*T,y=b.y*T,w=b.w*T,h=b.h*T,t=b.type,ht=HT[t],lv=b.lv||1;
   if(t!=='farm'&&t!=='quarry'&&t!=='tower')shadow(x+2,y+2,w-4,h-4,ht*0.75);
   if(t==='wall'){
@@ -1266,6 +1371,7 @@ function drawB(b){
   if(b.hp<b.max){rect(x,y-ht-6,w,4,'#1b1714');rect(x,y-ht-6,w*b.hp/b.max,4,b.hp/b.max>0.4?'#7fb069':'#d9472b')}
   if(TRAIN[t]&&b.q.length){rect(x,y+h+2,w,3,'#1b1714');rect(x,y+h+2,w*b.qt*lvF(b,0.35)/S[b.q[0]].t,3,'#f2d35b')}
   if(b.lv>1&&t!=='wall')for(let i=0;i<b.lv-1;i++){cx.fillStyle='#f2d35b';cx.strokeStyle='#1b1714';cx.lineWidth=1;cx.beginPath();const px=x+5+i*9,py=y+h-5;cx.moveTo(px,py-4);cx.lineTo(px+4,py);cx.lineTo(px,py+4);cx.lineTo(px-4,py);cx.closePath();cx.fill();cx.stroke()}
+  if(b.gar.length){circ(x+8,y-ht+8,8,'#2f8a7a','#f2ead9');cx.fillStyle='#fff';cx.font='bold 10px sans-serif';cx.textAlign='center';cx.fillText(b.gar.length,x+8,y-ht+11.5)}
   if(selB===b){cx.setLineDash([4,3]);cx.strokeStyle='#f2ead9';cx.lineWidth=2;cx.strokeRect(x-2,y-ht-2,w+4,h+ht+4);cx.setLineDash([])}
 }
 function bAtW(p){let best=null;for(const b of blds){const x=b.x*T,y=b.y*T;if(p.x>=x&&p.x<x+b.w*T&&p.y>=y-HT[b.type]*0.85&&p.y<y+b.h*T&&(!best||b.y+b.h>best.y+best.h))best=b}return best}
@@ -1449,7 +1555,7 @@ function draw(){
   cx.setTransform(dpr,0,0,dpr,0,0);
   drawWx2();
   if(boxS&&boxS.moved){cx.strokeStyle='#f2ead9';cx.lineWidth=1;cx.setLineDash([4,3]);cx.strokeRect(boxS.sx,boxS.sy,boxS.ex-boxS.sx,boxS.ey-boxS.sy);cx.setLineDash([])}
-  drawMini();
+  ovl();drawMini();
 }
 function drawWx2(){
   if(wx==='clear')return;const t=performance.now()/1000;
@@ -1473,7 +1579,7 @@ let toastT=0;
 function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,3200)}
 function buildBar(){
   setTimeout(hud,0);
-  $('build').innerHTML=ORDER.map((k,i)=>`<button data-b="${k}" class="${build===k?'on':''}"><b>${(i+1)%10} ${B[k].n}</b><small>${costTxt(B[k].cost)}</small></button>`).join('')
+  $('build').innerHTML=ORDER.map((k,i)=>`<button data-b="${k}" title="${B[k].n}: ${BINFO[k]}" class="${build===k?'on':''}"><b>${(i+1)%10} ${B[k].n}</b><small>${costTxt(B[k].cost)}</small></button>`).join('')
     +'<button data-b="all"><b>Q 병사 전체</b><small>모두 선택</small></button>'
     +Object.keys(SPELLS).map(k=>`<button data-sp="${k}" class="sp ${spell===k?'on':''}"><b>${SPELLS[k].k} ${SPELLS[k].n}</b><small id="cd-${k}">${costTxt(SPELLS[k].cost)}</small></button>`).join('')
     +'<button data-b="hero" class="sp"><b>R 회전 베기</b><small id="cd-hero"></small></button>';
@@ -1481,7 +1587,7 @@ function buildBar(){
 function hud(){
   const c=cap(),ld=idle();
   $('res').innerHTML=RES.map(([k,n,col])=>`<span><i style="background:${col}"></i>${n} ${Math.floor(res[k])}</span>`).join('')
-    +`<span>인구 ${pop+armyN()}/${c} <small>(놀고 있는 일꾼 ${ld})</small></span>`;
+    +`<span>인구 ${pop+armyN()}/${c} <small>(놀고 있는 일꾼 ${ld})</small></span>`+(started?`<span title="${SEASONS[seasonI()].d}">${SEASONS[seasonI()].n} <small>${Math.ceil(SEASON_LEN-time%SEASON_LEN)}초${res.food<1?' · 굶주림!':''}</small></span>`:'');
   $('wtxt').textContent=state!=='play'||!started?'':D().n+' · '+(lastWave()?`마지막 습격 · 남은 적 ${enemies.length+spawnQ.length}`:`습격 ${wave+1}${modeT==='endless'?' (무한)':'/'+MAXW}${bossOf(wave+1)?' (보스)':''} · ${Math.ceil(waveT)}초 · ${warn.map(w=>EDGE[w.e]).join(', ')}`+(enemies.length?` · 적 ${enemies.length}`:''));
   if(started&&state==='play'&&wx!=='clear')$('wtxt').textContent+=' · '+WXF[wx].n;
   {const bs=state==='play'&&started?enemies.find(e=>E[e.t].boss&&!e.dead):null,el=$('boss');el.style.display=bs?'block':'none';if(bs){el.querySelector('b').textContent=E[bs.t].n;el.querySelector('i').style.width=Math.max(0,bs.hp/bs.max*100)+'%'}}
@@ -1503,7 +1609,10 @@ function panel(){
   let h='';
   if(selB){
     const b=selB,d=B[b.type];
-    h=`<h3>${d.n} <small style="font:700 14px 'Noto Sans KR',sans-serif;color:var(--mute)">Lv${b.lv}/${MAXLV}</small></h3><p>내구도 ${Math.ceil(b.hp)}/${b.max}</p><div class="bar"><b style="width:${b.hp/b.max*100}%"></b></div>`;
+    h=`<h3>${d.n} <small style="font:700 14px 'Noto Sans KR',sans-serif;color:var(--mute)">Lv${b.lv}/${MAXLV}</small></h3><p class="info">${BINFO[b.type]}</p><p>내구도 ${Math.ceil(b.hp)}/${b.max}</p><div class="bar"><b style="width:${b.hp/b.max*100}%"></b></div>`;
+    if(b.bt<1){h+=`<p>건설 중 ${Math.floor(b.bt*100)}% — 놀고 있는 일꾼 ${Math.max(0,idle())}명이 짓는 중</p><p>일꾼이 많을수록 빨리 지어요. 다 지어져야 작동해요.</p><div class="row"><button data-act="del">건설 취소 (전액 환불)</button></div>`;
+      if(h!==lastPanel){lastPanel=h;$('panel').innerHTML=h;$('panel').style.display='block'}return}
+    if(garCap(b))h+=`<p>주둔 병사 ${b.gar.length}/${garCap(b)}${b.gar.length?' · '+b.gar.map(s=>S[s.type].n).join(', '):''}</p><p style="font-size:12px">주둔한 병사는 안에서 화살을 쏘고 체력을 회복해요. 병사를 고르고 이 건물을 우클릭(터치는 탭)해도 들어가요.</p><div class="row"><button data-act="garIn">근처 병사 들여보내기</button><button data-act="garOut" class="${b.gar.length?'':'no'}">모두 내보내기</button></div>`;
     if(d.work)h+=`<p>일꾼 ${b.work}/${d.work}${b.work<d.work?' — 오두막을 더 지으세요':''}</p>`;
     if(d.near)h+=`<p>주변 자원 효율 ${Math.round(b.eff*100)}%</p>`;
     if(TRAIN[b.type]){
@@ -1523,11 +1632,13 @@ function panel(){
       const c=upCost(b),many=(b.type==='wall'||b.type==='tower')?blds.filter(o=>o.type===b.type&&o.lv===b.lv).length:0;
       h+=`<p>업그레이드: ${UPD[b.type]}</p><div class="row"><button data-act="up" class="${afford(c)?'':'no'}">Lv${b.lv+1}로 (U)<br><small>${costTxt(c)}</small></button>`+(many>1?`<button data-act="upall">Lv${b.lv} ${d.n} ${many}개 모두</button>`:'')+'</div>';
     }else h+='<p>최고 레벨이에요.</p>';
-    if(b!==keep)h+='<div class="row"><button data-act="del">철거 (절반 환불)</button></div>';
+    if(b!==keep){const f=refundF(b);h+=`<div class="row"><button data-act="del">철거 (${f===1?'전액 환불 · '+Math.ceil(30-(time-b.doneT))+'초 남음':'절반 환불'})</button></div>`}
   }else if(sel.length){
     const cnt={};for(const s of sel)cnt[S[s.type].n]=(cnt[S[s.type].n]||0)+1;
     const hr=sel.find(s=>s.type==='hero');
-    h=(hr?`<h3>영웅 Lv${heroS.lv}</h3><p>체력 ${Math.ceil(hr.hp)}/${hr.max}${heroS.lv<5?` · 경험치 ${Math.floor(heroS.xp)}/${HXP[heroS.lv]}`:''}</p><div class="row"><button data-act="whirl" class="${heroS.cd>0?'no':''}">R 회전 베기${heroS.cd>0?` (${Math.ceil(heroS.cd)}초)`:''}</button></div>`:'')+`<h3>병사 ${sel.length}명</h3><p>${Object.entries(cnt).map(([k,v])=>k+' '+v).join(' · ')}</p><p>우클릭 또는 탭으로 이동</p><div class="row"><button data-act="clear">선택 해제</button></div>`;
+    h=(hr?`<h3>영웅 Lv${heroS.lv}</h3><p>체력 ${Math.ceil(hr.hp)}/${hr.max}${heroS.lv<5?` · 경험치 ${Math.floor(heroS.xp)}/${HXP[heroS.lv]}`:''}</p><div class="row"><button data-act="whirl" class="${heroS.cd>0?'no':''}">R 회전 베기${heroS.cd>0?` (${Math.ceil(heroS.cd)}초)`:''}</button></div>`:'')+`<h3>병사 ${sel.length}명</h3><p>${Object.entries(cnt).map(([k,v])=>k+' '+v).join(' · ')}</p><p>우클릭(터치는 탭)으로 이동 · 우클릭으로 끌면 줄 대형 · 성채·궁수탑을 우클릭하면 주둔</p><div class="row"><button data-act="clear">선택 해제</button></div>`;
+  }else if(build&&B[build]){
+    const d=B[build];h=`<h3>${d.n} 짓기</h3><p class="info">${BINFO[build]}</p><p>비용 ${costTxt(d.cost)}${afford(d.cost)?'':' · <b style="color:#ff9a7a">'+lack(d.cost)+'</b>'}</p><p style="font-size:12px">건설 ${BT[build]}초 · 놀고 있는 일꾼이 지어요. 잘못 지었으면 30초 안에 철거하면 전액 돌려받아요.</p>`;
   }
   if(h!==lastPanel){lastPanel=h;$('panel').innerHTML=h;$('panel').style.display=h?'block':'none'}
 }
@@ -1545,8 +1656,9 @@ $('panel').addEventListener('click',ev=>{
   }else if(a==='rally'&&selB){rallyMode=true;spell=null;toast('새 병사가 모일 곳을 누르세요');
   }else if(a==='up'&&selB){doUp(selB);
   }else if(a==='upall'&&selB){upAll(selB.type,selB.lv);
-  }else if(a==='del'&&selB){
-    const c=B[selB.type].cost;for(const k in c)res[k]+=c[k]/2;removeB(selB,true);
+  }else if(a==='del'&&selB){demolish(selB);
+  }else if(a==='garIn'&&selB){garNear(selB);
+  }else if(a==='garOut'&&selB){if(selB.gar.length){toast(`병사 ${selB.gar.length}명이 밖으로 나왔어요`);ungar(selB)}
   }else if(a==='clear')sel=[];
   hud();
 });
@@ -1581,12 +1693,70 @@ $('over').addEventListener('click',ev=>{
   diff=btn.dataset.diff;try{localStorage.setItem('ls-diff',diff)}catch(e){}
   audioInit();sfx('click');diffUI();
 });
-function begin(){audioInit();$('over').style.display='none';reset();started=true;tutOn=tutPref;tutStep=0;lastTut='';hud();toast(`${MAPS[mapT].n} · ${D().n} — 오두막과 농장부터 지어 보세요. 첫 습격까지 ${D().first}초!`)}
-$('go').onclick=begin;
-diffUI();
-$('tutChk').checked=tutPref;
-$('tutChk').addEventListener('change',ev=>{tutPref=ev.target.checked;try{localStorage.setItem('ls-tut',tutPref?'1':'0')}catch(e){}});
-recUI();achUI();
+function begin(){audioInit();$('over').style.display='none';reset();started=true;tutOn=tutPref;tutStep=0;lastTut='';hud();menuOpen(false);toast(`${MAPS[mapT].n} · ${D().n} — 오두막과 농장부터 지어 보세요. 첫 습격까지 ${D().first}초! (Esc: 메뉴)`)}
+const OVER0=$('over').innerHTML;
+function bindTitle(){
+  $('go').onclick=begin;
+  diffUI();
+  $('tutChk').checked=tutPref;
+  $('tutChk').addEventListener('change',ev=>{tutPref=ev.target.checked;try{localStorage.setItem('ls-tut',tutPref?'1':'0')}catch(e){}});
+  $('guideBtn').onclick=()=>guideOpen(true);
+  recUI();achUI();
+}
+bindTitle();
+function showTitle(){
+  menuOpen(false);started=false;tutOn=false;tutUI();evt=null;evtUI();
+  $('over').innerHTML=OVER0;bindTitle();contUI();$('over').style.display='flex';$('over').scrollTop=0;hud();
+}
+function menuOpen(on){
+  menuOn=!!on;const el=$('menu');el.style.display=menuOn?'flex':'none';if(!menuOn)return;
+  el.innerHTML=`<div class="card"><h3>메뉴</h3><p>${MODES[modeT].n} · ${MAPS[mapT].n} · ${D().n} · 습격 ${wave}${modeT==='endless'?'':'/'+MAXW} · ${mmss(time)}</p>
+    <button class="go" data-m="resume">계속하기 (Esc)</button>
+    <button data-m="restart">처음부터 다시 하기</button>
+    <button data-m="save">저장하기</button>
+    <button data-m="guide">게임 안내</button>
+    <button data-m="title">메인 화면으로</button>
+    <p style="font-size:12px">메인 화면으로 가도 지금 게임은 저장되어 '이어하기'로 돌아올 수 있어요. 난이도·지도를 바꾸려면 메인 화면에서 고르세요.</p></div>`;
+}
+$('menu').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b){if(ev.target.id==='menu')menuOpen(false);return}
+  const m=b.dataset.m;sfx('click');
+  if(m==='resume')menuOpen(false);
+  else if(m==='restart'){if(b.dataset.arm){clearSave();menuOpen(false);begin()}else{b.dataset.arm='1';b.className='warn';b.textContent='정말 다시 할까요? 한 번 더 누르세요'}}
+  else if(m==='save')saveGame();
+  else if(m==='guide')guideOpen(true);
+  else if(m==='title'){saveGame(true);showTitle()}
+});
+$('menuB').onclick=()=>{if(started&&state==='play')menuOpen(!menuOn);else toast('게임을 시작한 뒤 쓸 수 있어요')};
+$('guideH').onclick=()=>guideOpen(true);
+function guideOpen(on){
+  guideOn=!!on;const el=$('guide');el.style.display=guideOn?'flex':'none';if(!guideOn)return;
+  const bl=['keep',...ORDER].map(k=>`<div><b>${B[k].n}${ORDER.includes(k)?` <small style="display:inline">${(ORDER.indexOf(k)+1)%10}번</small>`:''}</b><small>${k==='keep'?'처음부터 있어요':costTxt(B[k].cost)+(B[k].work?' · 일꾼 '+B[k].work:'')}</small>${BINFO[k]}</div>`).join('');
+  const sl=['spear','archer','knight','healer','catapult','hero','militia'].map(k=>`<div><b>${S[k].n}</b><small>${k==='militia'?'C 주문':costTxt(S[k].cost)} · 체력 ${S[k].hp}</small>${SINFO[k]}</div>`).join('');
+  el.innerHTML=`<div class="card"><div class="top"><h3>게임 안내</h3><button data-g="x">닫기 (Esc)</button></div>
+  <p>왕국은 무너졌고 남은 건 작은 성채뿐이에요. 사방에서 몰려오는 무리를 <b>15번의 습격</b> 동안 막아내면 승리, 성채가 무너지면 패배예요.</p>
+  <h4>기본 흐름</h4><ul>
+  <li><b>오두막</b>으로 인구를 늘리고, <b>농장</b>으로 식량을, 숲·바위 옆 <b>벌목소·채석장</b>으로 나무와 돌을 모아요.</li>
+  <li>건물은 놓는 순간 바로 생기지 않고 <b>놀고 있는 일꾼</b>이 지어요. 건설 중엔 작동하지 않아요.</li>
+  <li>잘못 지었다면 건물을 눌러 <b>건설 취소</b>나 <b>철거</b>하세요. 건설 중이거나 다 지은 지 30초 안이면 <b>전액 환불</b>, 그 뒤로는 절반이에요.</li>
+  <li>할 일 없는 일꾼은 주변에서 <b>나무와 식량을 조금씩 주워 와요</b>. 자원이 바닥나도 기다리면 다시 지을 수 있어요.</li>
+  <li>주민과 병사는 <b>식량을 먹어요</b>. 식량이 떨어지면 주민이 떠나요.</li>
+  <li><b>계절</b>이 90초마다 바뀌어요. 가을엔 수확이 많고, <b>겨울엔 농장이 거의 멈추고 식량을 더 먹어요</b>. 미리 비축하세요.</li>
+  <li><b>성벽</b>으로 길을 막고 <b>궁수탑</b>을 세우세요. 적은 가장 약한 곳을 찾아 뚫고 와요. 습격 방향은 위쪽에 미리 표시돼요.</li>
+  <li><b>병영</b>에서 병사를 훈련해요. 병사 한 명마다 일꾼 한 명이 필요해요.</li>
+  <li>병사를 고르고 <b>성채나 궁수탑을 우클릭</b>(터치는 탭)하면 안에 <b>주둔</b>해요. 주둔한 병사는 안에서 화살을 쏘고 회복해요. 성채 6명(레벨마다 +2), 궁수탑 2명(레벨마다 +1).</li>
+  <li>병사를 고른 채 <b>우클릭으로 끌면 줄 대형</b>으로 서요. 앞줄은 근접 병사, 뒷줄은 궁수·치유사예요.</li>
+  <li>건물을 눌러 <b>업그레이드</b>(최대 Lv3), <b>대장간</b>에서 연구, <b>시장</b>에서 자원 교환을 해요.</li>
+  <li>습격 사이엔 <b>무작위 사건</b>이 생기고, 습격 때는 밤이 되며 비나 눈이 오기도 해요.</li></ul>
+  <h4>건물</h4><div class="gt">${bl}</div>
+  <h4>병사</h4><div class="gt">${sl}</div>
+  <h4>주문</h4><ul><li><b>Z 화살비</b>: 고른 곳에 화살을 퍼부어요. <b>X 치유의 종</b>: 모든 병사·건물 회복. <b>C 민병 소집</b>: 잠깐 싸우는 민병을 불러요.</li></ul>
+  <h4>조작</h4><ul>
+  <li><b>마우스</b>: 왼쪽 클릭 선택 · 드래그로 여러 병사 선택 · 우클릭 이동 · 우클릭 끌기로 대형 · 휠 확대 · 휠 클릭 드래그로 3D 회전·기울이기.</li>
+  <li><b>터치</b>: 탭으로 선택·이동 · 길게 누른 뒤 끌어서 여러 병사 선택 · 두 손가락으로 확대·이동·회전 · 건물은 손가락으로 끌어 자리를 보고 떼면 지어져요.</li>
+  <li><b>단축키</b>: Esc 메뉴 · 1–9, 0 건설 · Z/X/C 주문 · R 회전 베기 · Q 병사 전체 · U 업그레이드 · Delete 철거 · WASD 화면 이동 · , . 회전 · 스페이스 습격 소집 · P 일시정지 · V 2D/3D · M 효과음 · N 음악 · Ctrl+S 저장</li></ul></div>`;
+}
+$('guide').addEventListener('click',ev=>{if(ev.target.id==='guide'||ev.target.closest('[data-g=x]'))guideOpen(false)});
 let started=false;
 
 /* ---------- save / load ---------- */
@@ -1596,29 +1766,32 @@ const rd=v=>Math.round(v*10)/10;
 function snapshot(){
   return{v:3,at:Date.now(),wx,hero:{...heroS},evtW,mapT,diff,mode:modeT,tech:{...tech},cds:{...cds},stats,map:Array.from(map).join(''),res:{...res},pop,wave,waveT,time,growT,kills,
     warn:warn.map(w=>({e:w.e,p:w.p})),spawnQ:spawnQ.map(q=>({at:q.at,t:q.t,w:{e:q.w.e,p:q.w.p},m:q.m||1})),seen:[...seenE],
-    blds:blds.map(b=>[b.type,b.x,b.y,Math.round(b.hp),b.lv,b.q.join(','),rd(b.qt),b.rally?[rd(b.rally.x),rd(b.rally.y)]:0]),
+    blds:blds.map(b=>[b.type,b.x,b.y,Math.round(b.hp),b.lv,b.q.join(','),rd(b.qt),b.rally?[rd(b.rally.x),rd(b.rally.y)]:0,Math.round(b.bt*1000)/1000,b.gar.map(u=>[u.type,Math.round(u.hp),Math.round(u.max)])]),
     sol:soldiers.map(u=>[u.type,rd(u.x),rd(u.y),rd(u.hx),rd(u.hy),Math.round(u.hp),Math.round(u.max),u.life===undefined?-1:Math.round(u.life)]),
     ene:enemies.filter(e=>!e.dead).map(e=>[e.t,rd(e.x),rd(e.y),Math.round(e.hp),Math.round(e.max)])};
 }
 const meta=g=>({at:g.at,wave:g.wave,mapT:g.mapT,diff:g.diff,mode:g.mode||'classic'});
 function restore(g){
+  menuOpen(false);
   mapT=MAPS[g.mapT]?g.mapT:'forest';diff=DIFF[g.diff]?g.diff:'normal';modeT=MODES[g.mode]?g.mode:'classic';
   wx=WXF[g.wx]?g.wx:'clear';heroS={has:false,lv:1,xp:0,rev:0,cd:0,...(g.hero||{})};evt=null;evtW=g.evtW||0;evtAt=0;evtUI();
-  tech={wpn:0,arm:0,arw:0,...(g.tech||{})};cds={rain:0,bell:0,mil:0,...(g.cds||{})};stats={...newStats(),...(g.stats||{})};spell=null;rallyMode=false;zones=[];flags={moved:1,spell:1};tutOn=false;
+  starveT=0;tech={wpn:0,arm:0,arw:0,...(g.tech||{})};cds={rain:0,bell:0,mil:0,...(g.cds||{})};stats={...newStats(),...(g.stats||{})};spell=null;rallyMode=false;zones=[];flags={moved:1,spell:1};tutOn=false;
   map=Uint8Array.from(g.map,c=>+c);
   occ=new Int32Array(N);dist=new Float64Array(N);blds=[];bmap=new Map();
   soldiers=[];enemies=[];arrows=[];decals=[];sparks=[];
   res={...g.res};pop=g.pop;wave=g.wave;waveT=g.waveT;time=g.time;growT=g.growT;kills=g.kills;alarmT=0;nextId=0;
   warn=g.warn;spawnQ=g.spawnQ;seenE.clear();g.seen.forEach(t=>seenE.add(t));
   sel=[];selB=null;build=null;state='play';keep=null;
-  for(const [type,x,y,hp,lv,q,qt,rl] of g.blds){
+  for(const [type,x,y,hp,lv,q,qt,rl,bt,gr] of g.blds){
     if(!B[type])continue;
-    const b=addB(type,x,y);b.lv=lv;b.max=maxHp(type,lv);b.hp=Math.min(b.max,hp);b.q=q?q.split(',').filter(k=>S[k]):[];b.qt=qt;if(rl)b.rally={x:rl[0],y:rl[1]};
+    const b=addB(type,x,y);if(bt!==undefined)b.bt=bt;
+    if(gr)b.gar=gr.filter(u=>S[u[0]]).map(([t,h,m])=>({type:t,x:(x+1)*T,y:(y+1)*T,hx:(x+1)*T,hy:(y+1)*T,mode:'hold',hp:h,max:m,cool:0,a:Math.PI/2,flash:0,healT:0,fire:0,gin:1}));b.lv=lv;b.max=maxHp(type,lv);b.hp=Math.min(b.max,hp);b.q=q?q.split(',').filter(k=>S[k]):[];b.qt=qt;if(rl)b.rally={x:rl[0],y:rl[1]};
     if(type==='keep')keep=b;
   }
   for(const [type,x,y,hx,hy,hp,max,life] of g.sol)if(S[type]){const u={type,x,y,hx,hy,mode:'hold',hp,max,cool:0,a:Math.PI/2,flash:0,healT:0,fire:0};if(type==='militia')u.life=life>0?life:30;if(type==='hero')u.spin=0;soldiers.push(u)}
   for(const [t,x,y,hp,max] of g.ene)if(E[t])enemies.push({t,x,y,hp,max,cool:Math.random(),a:0,r:E[t].r,flash:0});
   if(!keep)throw new Error('no keep');
+  lastSeason=seasonI();
   renderTerrain();flow();dirty=false;flowT=0;
   cam.z=Math.max(0.8,Math.min(1.4,vw/900));
   cam.x=(keep.x+1.5)*T-vw/2/cam.z;cam.y=(keep.y+1.5)*T-vh/2/cam.z;clampCam();
@@ -1707,8 +1880,9 @@ function toWorld(sx,sy){if(view3d&&R3.ok){const p=R3.pick(sx,sy);if(p)return p}r
 function panScreen(dx,dy){if(view3d&&R3.ok){const k=R3.k();R3.pan(-dx*k,-dy*k/Math.sin(R3.pitch))}else{cam.x-=dx/cam.z;cam.y-=dy/cam.z}clampCam()}
 function zoomAt(sx,sy,f){if(view3d&&R3.ok){const cxw=cam.x+vw/2/cam.z,cyw=cam.y+vh/2/cam.z;cam.z=Math.max(0.45,Math.min(2.2,cam.z*f));cam.x=cxw-vw/2/cam.z;cam.y=cyw-vh/2/cam.z;clampCam();return}const p=toWorld(sx,sy);cam.z=Math.max(0.45,Math.min(2.2,cam.z*f));cam.x=p.x-sx/cam.z;cam.y=p.y-sy/cam.z;clampCam()}
 function clampCam(){const m=200;cam.x=Math.max(-m,Math.min(W*T-vw/cam.z+m,cam.x));cam.y=Math.max(-m,Math.min(H*T-vh/cam.z+m,cam.y))}
-function order(p){
+function order(p,b){
   if(!sel.length)return;
+  if(b&&garCap(b)>0&&sel.some(canGar)){const n=garIn(b,sel);const rest=sel.filter(s=>s.mode!=='enter');if(n){toast(`병사 ${n}명이 ${B[b.type].n}에 주둔하러 가요`+(rest.length?` (${rest.length}명은 들어갈 수 없어요)`:''));sfx('click');flags.moved=true}else toast('자리가 꽉 찼어요');if(!rest.length)return;sel=rest}
   const n=sel.length,cols=Math.ceil(Math.sqrt(n)),sp=16;
   const ss=sel.slice().sort((a,b)=>(a.type>b.type?1:-1));
   ss.forEach((s,i)=>{const c=i%cols,r=(i/cols)|0;s.hx=p.x+(c-(cols-1)/2)*sp;s.hy=p.y+(r-(Math.ceil(n/cols)-1)/2)*sp;s.mode='move'});
@@ -1716,6 +1890,7 @@ function order(p){
   for(let k=0;k<6;k++)sparks.push({x:p.x,y:p.y,vx:Math.cos(k)*40,vy:Math.sin(k)*40,life:0.5,c:'#f2ead9'});
   sfx('click');
 }
+function bUnder(sx,sy,w){return view3d&&R3.ok?R3.pickB(sx,sy)||bAtW(w):bAtW(w)}
 function pickAt(p,r=14){
   let best=null,bd=r*r;
   for(const s of soldiers){const d=(s.x-p.x)**2+(s.y-p.y)**2;if(d<bd){bd=d;best=s}}
@@ -1734,7 +1909,7 @@ cv.addEventListener('pointerdown',ev=>{
     if(spell||rallyMode){spell=null;rallyMode=false;buildBar();return}
     if(build){build=null;buildBar()}
     else if(selB&&TRAIN[selB.type]&&!sel.length){selB.rally={x:p.x,y:p.y};sfx('click');toast('집결 지점을 정했어요')}
-    else order(p);
+    else if(sel.length)ptr={fm:true,p0:p,sx:ev.offsetX,sy:ev.offsetY,lx:ev.offsetX,ly:ev.offsetY,moved:false};
     return;
   }
   if(spell){castSpell(spell,p);hud();return}
@@ -1754,6 +1929,7 @@ cv.addEventListener('pointermove',ev=>{
     if(view3d&&R3.ok){let da=an-pinch.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;R3.turn(-da)}
     panScreen(mx-pinch.mx,my-pinch.my);pinch={d,a:an,mx,my};return}
   if(!ptr)return;
+  if(ptr.fm){ptr.lx=ev.offsetX;ptr.ly=ev.offsetY;if(Math.hypot(ptr.lx-ptr.sx,ptr.ly-ptr.sy)>20)ptr.moved=true;return}
   if(ptr.build){if(build==='wall')place(hover.tx,hover.ty,true);return}
   if(ptr.buildT){ptr.lx=ev.offsetX;ptr.ly=ev.offsetY;return}
   const dx=ev.offsetX-ptr.lx,dy=ev.offsetY-ptr.ly;
@@ -1770,6 +1946,7 @@ function up(ev){
   if(pinch){if(touches.size<2)pinch=null;ptr=null;return}
   const p=ptr;ptr=null;
   if(p&&p.lp)clearTimeout(p.lp);
+  if(p&&p.fm){const w=toWorld(ev.offsetX,ev.offsetY);if(p.moved)formLine(p.p0,w);else order(p.p0,bUnder(ev.offsetX,ev.offsetY,p.p0));hud();return}
   if(!p||p.build||p.pan){boxS=null;return}
   const w=toWorld(ev.offsetX,ev.offsetY);
   if(p.buildT){if(build)place(Math.floor(w.x/T),Math.floor(w.y/T));hud();return}
@@ -1779,7 +1956,7 @@ function up(ev){
     else{
       const v3=view3d&&R3.ok,s=v3?R3.pickUnit(ev.offsetX,ev.offsetY,p.touch?32:20):pickAt(w,p.touch?24:14),b=v3?R3.pickB(ev.offsetX,ev.offsetY)||bAtW(w):bAtW(w);
       if(s){sel=ev.shiftKey?[...new Set([...sel,s])]:[s];selB=null}
-      else if(p.touch&&sel.length){order(w);if(navigator.vibrate)navigator.vibrate(8)}
+      else if(p.touch&&sel.length){order(w,b);if(navigator.vibrate)navigator.vibrate(8)}
       else if(b){selB=b;sel=[]}
       else{sel=[];selB=null}
     }
@@ -1799,13 +1976,15 @@ mini.addEventListener('pointerdown',ev=>{mini.setPointerCapture(ev.pointerId);mi
 mini.addEventListener('pointerup',()=>{mini.onpointermove=null});
 addEventListener('keydown',ev=>{
   keys[ev.key]=true;
+  if(guideOn){if(ev.key==='Escape')guideOpen(false);return}
   if(!started||state!=='play')return;
   const k=ev.key.toLowerCase();
+  if(menuOn){if(k==='escape')menuOpen(false);return}
   if(k==='s'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();saveGame();return}
   if(evt){if(k==='1'||k==='2'||k==='3'){chooseEvt(+k-1)}return}
   if(k>='0'&&k<='9'){build=ORDER[(+k+9)%10];selB=null;sel=[];spell=null;buildBar()}
   else if(k==='r')whirl();
-  else if(k==='escape'){build=null;sel=[];selB=null;spell=null;rallyMode=false;buildBar()}
+  else if(k==='escape'){if(build||spell||rallyMode){build=null;spell=null;rallyMode=false;buildBar()}else{sel=[];selB=null;menuOpen(true)}}
   else if(k==='z')castSpell('rain');
   else if(k==='x')castSpell('bell');
   else if(k==='c'&&!ev.ctrlKey&&!ev.metaKey)castSpell('mil');
@@ -1816,7 +1995,7 @@ addEventListener('keydown',ev=>{
   else if(k==='m')$('snd').click();
   else if(k==='n')$('mus').click();
   else if(k==='v')$('view').click();
-  else if((k==='delete'||k==='backspace')&&selB&&selB!==keep){const c=B[selB.type].cost;for(const r in c)res[r]+=c[r]/2;removeB(selB,true)}
+  else if((k==='delete'||k==='backspace')&&selB&&selB!==keep)demolish(selB);
   hud();
 });
 addEventListener('keyup',ev=>{keys[ev.key]=false});
@@ -2137,7 +2316,7 @@ const R3=(()=>{
      hemi.intensity=1.25*(1-0.5*n)*(1-cl*0.25);hemi.color.copy(SKYC).lerp(NSKYC,n);
      scene.background.copy(BG).lerp(NBG,n);scene.fog.color.copy(scene.background)}
     for(const b of blds){let e=bm.get(b);if(!e||e.lv!==b.lv){if(e){scene.remove(e.m);e.m.geometry.dispose()}e={m:makeB(b),lv:b.lv};bm.set(b,e);scene.add(e.m)}e.f=frame;
-      e.m.position.x=b.x+(b.hit>0?(Math.random()-.5)*.05:0)}
+      e.m.position.x=b.x+(b.hit>0?(Math.random()-.5)*.05:0);e.m.scale.y=b.bt<1?0.06+0.94*b.bt:1}
     for(const [b,e] of bm)if(e.f!==frame){scene.remove(e.m);e.m.geometry.dispose();bm.delete(b)}
     if(selB&&bm.get(selB)){selBox.setFromObject(bm.get(selB).m);selBox.visible=true}else selBox.visible=false;
     for(const p of pools)p.n=0;
@@ -2190,7 +2369,9 @@ function draw3(){
   const bar=(p,w,f,c)=>{if(!p)return;rect(p.x-w/2,p.y,w,4,'#1b1714');rect(p.x-w/2,p.y,w*f,4,c)};
   for(const b of blds){
     const need=B[b.type].work||0,top=(HT[b.type]||20)/24+0.25;
+    if(b.bt<1){bar(R3.proj((b.x+b.w/2)*T,(b.y+b.h/2)*T,0.35+top*b.bt),Math.min(60,b.w*24),b.bt,'#e0a04a');continue}
     if(b.hp<b.max)bar(R3.proj((b.x+b.w/2)*T,(b.y+b.h/2)*T,top),Math.min(60,b.w*24),b.hp/b.max,b.hp/b.max>0.4?'#7fb069':'#d9472b');
+    if(b.gar.length){const p=R3.proj((b.x+b.w/2)*T,(b.y+b.h/2)*T,top+0.45);if(p){circ(p.x,p.y,9,'#2f8a7a','#f2ead9');cx.fillStyle='#fff';cx.font='bold 11px sans-serif';cx.textAlign='center';cx.fillText(b.gar.length,p.x,p.y+4)}}
     if(need&&b.work<need){const p=R3.proj((b.x+b.w/2)*T,(b.y+b.h/2)*T,top+0.35);if(p){circ(p.x,p.y,7,'#1b1714','#f2ead9');cx.fillStyle='#f2ead9';cx.font='bold 10px sans-serif';cx.textAlign='center';cx.fillText('!',p.x,p.y+4)}}
     if(TRAIN[b.type]&&b.q.length){const p=R3.proj((b.x+b.w/2)*T,(b.y+b.h)*T,0);if(p)bar({x:p.x,y:p.y+4},40,b.qt*lvF(b,0.35)/S[b.q[0]].t,'#f2d35b')}
     if(b.lv>1&&b.type!=='wall'){const p=R3.proj((b.x+b.w/2)*T,(b.y+b.h)*T,0);if(p)for(let i=0;i<b.lv-1;i++){const px=p.x-5+i*10,py=p.y+14;cx.fillStyle='#f2d35b';cx.strokeStyle='#1b1714';cx.lineWidth=1;cx.beginPath();cx.moveTo(px,py-4);cx.lineTo(px+4,py);cx.lineTo(px,py+4);cx.lineTo(px-4,py);cx.closePath();cx.fill();cx.stroke()}}
@@ -2201,7 +2382,7 @@ function draw3(){
   if(build&&hover&&B[build].near){const d=B[build],x=hover.tx-((d.w-1)>>1),y=hover.ty-((d.h-1)>>1),p=R3.proj((x+d.w/2)*T,(y+d.h/2)*T,1.4);
     if(p){cx.fillStyle='#f2ead9';cx.strokeStyle='#1b1714';cx.lineWidth=3;cx.font='bold 13px "Noto Sans KR",sans-serif';cx.textAlign='center';const t='효율 '+Math.round(nearEff(x,y,d.w,d.h,d.near)*100)+'%';cx.strokeText(t,p.x,p.y);cx.fillText(t,p.x,p.y)}}
   if(boxS&&boxS.moved){cx.strokeStyle='#f2ead9';cx.lineWidth=1;cx.setLineDash([4,3]);cx.strokeRect(boxS.sx,boxS.sy,boxS.ex-boxS.sx,boxS.ey-boxS.sy);cx.setLineDash([])}
-  drawMini();
+  ovl();drawMini();
 }
 function setView(on){
   view3d=!!(on&&R3.ok);localStorage.setItem('ls-view',view3d?'3d':'2d');
@@ -2229,14 +2410,14 @@ function loop(now){
   if(kx||ky){if(view3d&&R3.ok)R3.pan(kx,ky/Math.sin(R3.pitch));else{cam.x+=kx;cam.y+=ky}}
   if(view3d&&R3.ok){if(keys[',']||keys['<'])R3.turn(-1.6*raw);if(keys['.']||keys['>'])R3.turn(1.6*raw)}
   clampCam();
-  if(started&&!paused&&!evt)for(let i=0;i<speed;i++)update(raw);
+  if(started&&!paused&&!evt&&!menuOn)for(let i=0;i<speed;i++)update(raw);
   {const tgt=started&&state==='play'&&(enemies.length||spawnQ.length)?1:0;night+=(tgt-night)*Math.min(1,raw*0.5)}
   draw();
   hudT-=raw;if(hudT<=0){hudT=0.2;hud()}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.game={summonHero,whirl,trade,chooseEvt,openEvt,get evt(){return evt},get heroS(){return heroS},get ach(){return ach},setWx:v=>{wx=v},get night(){return night},flowT:()=>{const a=performance.now();flow();const b=performance.now();eh=hash(enemies);const c=performance.now();econ(0.016);return [b-a,c-b,performance.now()-c]},dbg:()=>({arrows:arrows.length,decals:decals.length,sparks:sparks.length,nanE:enemies.filter(e=>!(e.x>=0)).length,spawnQ:spawnQ.length}),get state(){return{wave,enemies:enemies.length,soldiers:soldiers.length,res,pop,state,blds:blds.length}},update,startWave,place:(t,x,y)=>{build=t;place(x,y)},train:k=>{const b=blds.find(b=>TRAIN[b.type]&&TRAIN[b.type].includes(k));if(b){pay(S[k].cost);pop--;b.q.push(k)}},rally:(x,y)=>{for(const b of blds)if(TRAIN[b.type])b.rally={x,y}},start:()=>$('go').click(),cast:(k,x,y)=>castSpell(k,x!==undefined?{x,y}:null),research,get tech(){return tech},get stats(){return stats},get cds(){return cds},keepXY:()=>({x:(keep.x+1.5)*T,y:(keep.y+1.5)*T}),setMode:m=>{modeT=m},get tut(){return{on:tutOn,step:tutStep}},peek:(t,dx=0)=>{const d=E[t];enemies.push({t,x:(keep.x+1.5)*T+dx,y:(keep.y+6)*T,hp:d.hp,max:d.hp,cool:9,a:Math.PI/2,r:d.r,flash:0})},upAll:t=>{for(const b of blds.slice())if(b.type===t)doUp(b,true)},auto:t=>{const d=B[t];for(let r=3;r<30;r++)for(let k=0;k<40;k++){const a=Math.random()*7,x=Math.round(keep.x+1+Math.cos(a)*r),y=Math.round(keep.y+1+Math.sin(a)*r);if(canPlace(t,x,y)&&(!d.near||nearEff(x,y,d.w,d.h,d.near)>0.6)){build=t;place(x+((d.w-1)>>1),y+((d.h-1)>>1));return true}}return false}};
+window.game={menuOpen,guideOpen,showTitle,garNear,ungar,formLine,demolish,get menuOn(){return menuOn},get blds(){return blds},get sel(){return sel},set sel(v){sel=v},get soldiers(){return soldiers},get keep(){return keep},get time(){return time},set time(v){time=v},seasonI,armyN,summonHero,whirl,trade,chooseEvt,openEvt,get evt(){return evt},get heroS(){return heroS},get ach(){return ach},setWx:v=>{wx=v},get night(){return night},flowT:()=>{const a=performance.now();flow();const b=performance.now();eh=hash(enemies);const c=performance.now();econ(0.016);return [b-a,c-b,performance.now()-c]},dbg:()=>({arrows:arrows.length,decals:decals.length,sparks:sparks.length,nanE:enemies.filter(e=>!(e.x>=0)).length,spawnQ:spawnQ.length}),get state(){return{wave,enemies:enemies.length,soldiers:soldiers.length,res,pop,state,blds:blds.length}},update,startWave,place:(t,x,y)=>{build=t;place(x,y)},train:k=>{const b=blds.find(b=>TRAIN[b.type]&&TRAIN[b.type].includes(k));if(b){pay(S[k].cost);pop--;b.q.push(k)}},rally:(x,y)=>{for(const b of blds)if(TRAIN[b.type])b.rally={x,y}},start:()=>$('go').click(),cast:(k,x,y)=>castSpell(k,x!==undefined?{x,y}:null),research,get tech(){return tech},get stats(){return stats},get cds(){return cds},keepXY:()=>({x:(keep.x+1.5)*T,y:(keep.y+1.5)*T}),setMode:m=>{modeT=m},get tut(){return{on:tutOn,step:tutStep}},peek:(t,dx=0)=>{const d=E[t];enemies.push({t,x:(keep.x+1.5)*T+dx,y:(keep.y+6)*T,hp:d.hp,max:d.hp,cool:9,a:Math.PI/2,r:d.r,flash:0})},upAll:t=>{for(const b of blds.slice())if(b.type===t)doUp(b,true)},auto:t=>{const d=B[t];for(let r=3;r<30;r++)for(let k=0;k<40;k++){const a=Math.random()*7,x=Math.round(keep.x+1+Math.cos(a)*r),y=Math.round(keep.y+1+Math.sin(a)*r);if(canPlace(t,x,y)&&(!d.near||nearEff(x,y,d.w,d.h,d.near)>0.6)){build=t;place(x+((d.w-1)>>1),y+((d.h-1)>>1));return true}}return false}};
 }
 </script>
 </body>
