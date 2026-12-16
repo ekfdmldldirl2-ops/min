@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>마지막 성벽</title>
-<meta name="claude:search" content="쉬움·보통·어려움 난이도와 중세풍 배경 음악이 있는, 중세 성채를 지키는 실시간 전략 디펜스 게임. 나무·돌·식량·금을 모아 오두막, 농장, 성벽, 궁수탑, 병영을 짓고 창병·궁수·기사·치유사와 투석기로 사방에서 몰려오는 고블린, 고블린 궁수, 늑대 기수, 공성 망치, 트롤 무리를 15웨이브 동안 막아낸다. 위에서 내려다보는 캔버스 맵과 미니맵, 건설 바가 있는 RTS 타워 디펜스.">
+<meta name="claude:search" content="쉬움·보통·어려움 난이도와 중세풍 배경 음악이 있는, 중세 성채를 지키는 실시간 전략 디펜스 게임. 나무·돌·식량·금을 모아 오두막, 농장, 성벽, 궁수탑, 병영을 짓고 업그레이드하며 창병·궁수·기사·치유사와 투석기로 사방에서 몰려오는 고블린, 고블린 궁수, 늑대 기수, 공성 망치, 트롤 무리를 15웨이브 동안 막아낸다. 위에서 내려다보는 캔버스 맵과 미니맵, 건설 바가 있는 RTS 타워 디펜스.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -79,9 +79,10 @@ footer small{color:var(--mute);font-size:12px}
     <ul>
       <li><b>오두막</b>으로 인구를 늘리고, <b>벌목소·채석장</b>은 숲과 바위 옆에 지으세요.</li>
       <li><b>성벽</b>은 드래그해서 길게 쌓을 수 있어요. 적은 가장 약한 길을 찾아 뚫고 옵니다.</li>
+      <li>건물을 눌러 <b>업그레이드</b>(최대 Lv3)하면 생산량·내구도·공격력이 올라가요.</li>
       <li>병영에서 창병·궁수·기사·치유사를, 공방에서 투석기를 만들 수 있어요.</li>
       <li>병영을 눌러 병사를 뽑고, 드래그로 선택한 뒤 <b>우클릭</b>(터치는 탭)으로 이동시키세요.</li>
-      <li>단축키: 1–8 건설 · Q 병사 전체 선택 · WASD 화면 이동 · 스페이스 웨이브 소집 · P 일시정지 · M 효과음 · N 음악</li>
+      <li>단축키: 1–8 건설 · Q 병사 전체 선택 · WASD 화면 이동 · 스페이스 웨이브 소집 · U 업그레이드 · P 일시정지 · M 효과음 · N 음악</li>
     </ul>
     <p class="lbl">난이도</p><div class="diff"></div>
     <button id="go">성문을 닫아라</button>
@@ -190,7 +191,7 @@ function reset(){
 }
 
 function addB(type,x,y){
-  const d=B[type],b={id:++nextId,type,x,y,w:d.w,h:d.h,hp:d.hp,max:d.hp,work:0,cool:0,q:[],qt:0,eff:1,hit:0};
+  const d=B[type],b={id:++nextId,type,x,y,w:d.w,h:d.h,hp:d.hp,max:d.hp,work:0,cool:0,q:[],qt:0,eff:1,hit:0,lv:1};
   if(d.near)b.eff=nearEff(x,y,d.w,d.h,d.near);
   for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)occ[(y+j)*W+x+i]=b.id;
   blds.push(b);bmap.set(b.id,b);dirty=true;
@@ -429,21 +430,48 @@ function setMusic(on){
   $('mus').textContent=on?'음악 켜짐':'음악 꺼짐';$('mus').classList.toggle('on',on);
 }
 
+
+/* ---------- upgrades ---------- */
+const MAXLV=3;
+const UPD={house:'인구 한도 +5',farm:'생산량 +50%',lumber:'생산량 +50%',quarry:'생산량 +50%',wall:'내구도 크게 증가',tower:'공격력·사거리·연사 증가',barracks:'훈련 속도 +35%, 새 병사 체력 +20%',workshop:'제작 속도 +35%, 새 투석기 체력 +20%',keep:'내구도 +2000, 공격력·사거리 증가, 인구 +5'};
+const lvF=(b,k)=>1+k*(b.lv-1);
+const rangeOf=b=>B[b.type].range+(b.lv-1)*T;
+function maxHp(type,lv){const h=B[type].hp;return type==='keep'?h+2000*(lv-1):type==='wall'?Math.round(h*[1,2,3.3][lv-1]):Math.round(h*(1+0.4*(lv-1)))}
+function upCost(b){
+  const l=b.lv;
+  if(b.type==='keep')return{wood:200*l,stone:200*l,gold:100*l};
+  const o={};for(const k in B[b.type].cost)o[k]=Math.round(B[b.type].cost[k]*1.5*l);
+  if(b.type!=='wall'){o.stone=(o.stone||0)+15*l;o.gold=10*l}
+  return o;
+}
+function doUp(b,quiet){
+  if(b.lv>=MAXLV)return false;
+  const c=upCost(b);if(!afford(c)){if(!quiet){toast('자원이 부족해요');sfx('err')}return false}
+  pay(c);b.lv++;const m=maxHp(b.type,b.lv);b.hp+=m-b.max;b.max=m;dirty=true;
+  for(let k=0;k<8;k++)sparks.push({x:(b.x+Math.random()*b.w)*T,y:(b.y+Math.random()*b.h)*T,vx:(Math.random()-.5)*30,vy:-30-Math.random()*30,life:0.7,c:'#f2d35b'});
+  if(!quiet){sfx('place');toast(`${B[b.type].n} Lv${b.lv} 완료`)}
+  return true;
+}
+function upAll(type,lv){
+  let n=0;for(const b of blds.slice())if(b.type===type&&b.lv===lv&&doUp(b,true))n++;
+  if(n){sfx('place');toast(`${B[type].n} ${n}개를 Lv${lv+1}로 업그레이드했어요`)}else{sfx('err');toast('자원이 부족해요')}
+}
+
 /* ---------- update ---------- */
 function econ(dt){
   let free=pop;
   for(const b of blds){
     const need=B[b.type].work||0;b.work=Math.min(need,free);free-=b.work;
-    if(b.type==='lumber')res.wood+=b.work*0.34*b.eff*dt;
-    else if(b.type==='quarry')res.stone+=b.work*0.24*b.eff*dt;
-    else if(b.type==='farm')res.food+=b.work*0.5*dt;
+    if(b.type==='lumber')res.wood+=b.work*0.34*b.eff*lvF(b,0.5)*dt;
+    else if(b.type==='quarry')res.stone+=b.work*0.24*b.eff*lvF(b,0.5)*dt;
+    else if(b.type==='farm')res.food+=b.work*0.5*lvF(b,0.5)*dt;
   }
   res.gold+=(0.25+pop*0.05)*dt;
   res.food=Math.max(0,res.food-soldiers.length*0.03*dt);
   growT+=dt;
   if(growT>=5){growT=0;if(pop+soldiers.length<cap()&&res.food>=8){pop++;res.food-=8}}
 }
-const cap=()=>5+blds.reduce((s,b)=>s+(b.type==='house'||b.type==='keep'?5:0),0);
+const cap=()=>5+blds.reduce((s,b)=>s+(b.type==='house'||b.type==='keep'?5*b.lv:0),0);
 const idle=()=>pop-blds.reduce((s,b)=>s+b.work,0);
 
 function hurtE(e,d){
@@ -561,16 +589,16 @@ function updBuildings(dt){
     if(d.range){
       b.cool-=dt;
       if(b.cool<=0){
-        const cxp=(b.x+b.w/2)*T,cyp=(b.y+b.h/2)*T,t=nearest(eh,cxp,cyp,d.range);
-        if(t){b.cool=d.rate;shoot(cxp,cyp-8,t,d.dmg,'t')}
+        const cxp=(b.x+b.w/2)*T,cyp=(b.y+b.h/2)*T,t=nearest(eh,cxp,cyp,rangeOf(b));
+        if(t){b.cool=d.rate/lvF(b,0.15);shoot(cxp,cyp-8,t,d.dmg*lvF(b,0.45),'t')}
       }
     }
     if(TRAIN[b.type]&&b.q.length){
       b.qt+=dt;const k=b.q[0];
-      if(b.qt>=S[k].t){
+      if(b.qt>=S[k].t/lvF(b,0.35)){
         b.qt=0;b.q.shift();
         const x=(b.x+b.w/2)*T+(Math.random()-.5)*20,y=(b.y+b.h)*T+14;
-        sfx('trained',x,(b.y+b.h)*T);soldiers.push({type:k,x,y:(b.y+b.h)*T,hx:x,hy:y+Math.random()*16,mode:'move',hp:S[k].hp,max:S[k].hp,cool:0,a:Math.PI/2,flash:0,healT:0,fire:0});
+        sfx('trained',x,(b.y+b.h)*T);soldiers.push({type:k,x,y:(b.y+b.h)*T,hx:x,hy:y+Math.random()*16,mode:'move',hp:S[k].hp*lvF(b,0.2),max:S[k].hp*lvF(b,0.2),cool:0,a:Math.PI/2,flash:0,healT:0,fire:0});
       }
     }
   }
@@ -651,8 +679,10 @@ function drawB(b){
   const x=b.x*T,y=b.y*T,w=b.w*T,h=b.h*T,t=b.type;
   rect(x+3,y+4,w,h,'rgba(0,0,0,.22)');
   if(t==='wall'){
-    rect(x,y,w,h,'#6f7176');rect(x+2,y+5,w-4,h-7,'#9a9ca1');
-    for(let i=0;i<3;i++)rect(x+1+i*8,y,6,5,'#85878c');
+    const wc=[['#6f7176','#9a9ca1','#85878c'],['#565a62','#858b95','#6d727b'],['#454b57','#76808f','#5c6470']][b.lv-1];
+    rect(x,y,w,h,wc[0]);rect(x+2,y+5,w-4,h-7,wc[1]);
+    for(let i=0;i<3;i++)rect(x+1+i*8,y,6,5,wc[2]);
+    if(b.lv>=3){rect(x+2,y+12,w-4,2,'#3a3f48');rect(x+2,y+18,w-4,2,'#3a3f48')}
   }else if(t==='house'){
     rect(x+4,y+14,w-8,h-17,'#c7a878');rect(x+2,y+3,w-4,18,'#9b3d2b');rect(x+2,y+11,w-4,2,'#7a2e20');
     rect(x+w/2-4,y+h-15,8,12,'#5a3a22');rect(x+9,y+25,6,6,'#f2d35b');rect(x+w-15,y+25,6,6,'#f2d35b');
@@ -688,7 +718,8 @@ function drawB(b){
   const need=B[t].work||0;
   if(need&&b.work<need){circ(x+w-6,y+6,6,'#1b1714','#f2ead9');cx.fillStyle='#f2ead9';cx.font='bold 9px sans-serif';cx.textAlign='center';cx.fillText('!',x+w-6,y+9)}
   if(b.hp<b.max){rect(x,y-6,w,4,'#1b1714');rect(x,y-6,w*b.hp/b.max,4,b.hp/b.max>0.4?'#7fb069':'#d9472b')}
-  if(TRAIN[t]&&b.q.length){rect(x,y+h+2,w,3,'#1b1714');rect(x,y+h+2,w*b.qt/S[b.q[0]].t,3,'#f2d35b')}
+  if(TRAIN[t]&&b.q.length){rect(x,y+h+2,w,3,'#1b1714');rect(x,y+h+2,w*b.qt*lvF(b,0.35)/S[b.q[0]].t,3,'#f2d35b')}
+  if(b.lv>1&&t!=='wall')for(let i=0;i<b.lv-1;i++){cx.fillStyle='#f2d35b';cx.strokeStyle='#1b1714';cx.lineWidth=1;cx.beginPath();const px=x+5+i*9,py=y+h-5;cx.moveTo(px,py-4);cx.lineTo(px+4,py);cx.lineTo(px,py+4);cx.lineTo(px-4,py);cx.closePath();cx.fill();cx.stroke()}
   if(selB===b){cx.setLineDash([4,3]);cx.strokeStyle='#f2ead9';cx.lineWidth=2;cx.strokeRect(x-2,y-2,w+4,h+4);cx.setLineDash([])}
 }
 function drawS(s){
@@ -771,7 +802,7 @@ function draw(){
   for(const d of decals){if(!vis(d))continue;cx.globalAlpha=Math.min(1,d.life/8)*0.6;circ(d.x,d.y,d.r*0.9,d.c?'#3a2020':'#3d2a14')}
   cx.globalAlpha=1;
   for(const b of blds)if(vis({x:(b.x+1)*T,y:(b.y+1)*T}))drawB(b);
-  if(selB&&B[selB.type].range){cx.strokeStyle='rgba(242,234,217,.4)';cx.lineWidth=1.5;cx.beginPath();cx.arc((selB.x+selB.w/2)*T,(selB.y+selB.h/2)*T,B[selB.type].range,0,7);cx.stroke()}
+  if(selB&&B[selB.type].range){cx.strokeStyle='rgba(242,234,217,.4)';cx.lineWidth=1.5;cx.beginPath();cx.arc((selB.x+selB.w/2)*T,(selB.y+selB.h/2)*T,rangeOf(selB),0,7);cx.stroke()}
   if(build&&hover){
     const d=B[build],x=hover.tx-((d.w-1)>>1),y=hover.ty-((d.h-1)>>1),ok=canPlace(build,x,y)&&afford(d.cost);
     cx.fillStyle=ok?'rgba(127,176,105,.45)':'rgba(217,71,43,.45)';cx.fillRect(x*T,y*T,d.w*T,d.h*T);
@@ -821,12 +852,16 @@ function panel(){
   let h='';
   if(selB){
     const b=selB,d=B[b.type];
-    h=`<h3>${d.n}</h3><p>내구도 ${Math.ceil(b.hp)}/${b.max}</p><div class="bar"><b style="width:${b.hp/b.max*100}%"></b></div>`;
+    h=`<h3>${d.n} <small style="font:700 14px 'Noto Sans KR',sans-serif;color:var(--mute)">Lv${b.lv}/${MAXLV}</small></h3><p>내구도 ${Math.ceil(b.hp)}/${b.max}</p><div class="bar"><b style="width:${b.hp/b.max*100}%"></b></div>`;
     if(d.work)h+=`<p>일꾼 ${b.work}/${d.work}${b.work<d.work?' — 오두막을 더 지으세요':''}</p>`;
     if(d.near)h+=`<p>주변 자원 효율 ${Math.round(b.eff*100)}%</p>`;
     if(TRAIN[b.type]){
       h+=`<p>훈련 대기 ${b.q.length}${b.q.length?' · '+S[b.q[0]].n+' 훈련 중':''}</p><div class="row">`+TRAIN[b.type].map(k=>`<button data-act="train" data-k="${k}" class="${afford(S[k].cost)&&idle()>0?'':'no'}">${S[k].n}<br><small>${costTxt(S[k].cost)}</small></button>`).join('')+'</div><p>'+(b.type==='workshop'?'투석기는 범위 피해를 주지만 가까운 적은 못 맞혀요.':'치유사는 다친 아군을 치료해요.')+' 유닛마다 일꾼 1명이 필요해요.</p>';
     }
+    if(b.lv<MAXLV){
+      const c=upCost(b),many=(b.type==='wall'||b.type==='tower')?blds.filter(o=>o.type===b.type&&o.lv===b.lv).length:0;
+      h+=`<p>업그레이드: ${UPD[b.type]}</p><div class="row"><button data-act="up" class="${afford(c)?'':'no'}">Lv${b.lv+1}로 (U)<br><small>${costTxt(c)}</small></button>`+(many>1?`<button data-act="upall">Lv${b.lv} ${d.n} ${many}개 모두</button>`:'')+'</div>';
+    }else h+='<p>최고 레벨이에요.</p>';
     if(b!==keep)h+='<div class="row"><button data-act="del">철거 (절반 환불)</button></div>';
   }else if(sel.length){
     const cnt={};for(const s of sel)cnt[S[s.type].n]=(cnt[S[s.type].n]||0)+1;
@@ -841,6 +876,8 @@ $('panel').addEventListener('click',ev=>{
     if(!afford(S[k].cost)){sfx('err');return toast('자원이 부족해요')}
     if(pop<1){sfx('err');return toast('일꾼이 없어요')}
     pay(S[k].cost);pop--;selB.q.push(k);sfx('click');
+  }else if(a==='up'&&selB){doUp(selB);
+  }else if(a==='upall'&&selB){upAll(selB.type,selB.lv);
   }else if(a==='del'&&selB){
     const c=B[selB.type].cost;for(const k in c)res[k]+=c[k]/2;removeB(selB);
   }else if(a==='clear')sel=[];
@@ -961,6 +998,7 @@ addEventListener('keydown',ev=>{
   if(k>='1'&&k<='8'){build=ORDER[+k-1];selB=null;sel=[];buildBar()}
   else if(k==='escape'){build=null;sel=[];selB=null;buildBar()}
   else if(k==='q'){sel=soldiers.slice();selB=null}
+  else if(k==='u'&&selB)doUp(selB);
   else if(k===' '){ev.preventDefault();$('call').click()}
   else if(k==='p')$('pause').click();
   else if(k==='m')$('snd').click();
@@ -988,7 +1026,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.game={flowT:()=>{const a=performance.now();flow();const b=performance.now();eh=hash(enemies);const c=performance.now();econ(0.016);return [b-a,c-b,performance.now()-c]},dbg:()=>({arrows:arrows.length,decals:decals.length,sparks:sparks.length,nanE:enemies.filter(e=>!(e.x>=0)).length,spawnQ:spawnQ.length}),get state(){return{wave,enemies:enemies.length,soldiers:soldiers.length,res,pop,state,blds:blds.length}},update,startWave,place:(t,x,y)=>{build=t;place(x,y)},train:k=>{const b=blds.find(b=>TRAIN[b.type]&&TRAIN[b.type].includes(k));if(b){pay(S[k].cost);pop--;b.q.push(k)}},start:()=>$('go').click(),auto:t=>{const d=B[t];for(let r=3;r<30;r++)for(let k=0;k<40;k++){const a=Math.random()*7,x=Math.round(keep.x+1+Math.cos(a)*r),y=Math.round(keep.y+1+Math.sin(a)*r);if(canPlace(t,x,y)&&(!d.near||nearEff(x,y,d.w,d.h,d.near)>0.6)){build=t;place(x+((d.w-1)>>1),y+((d.h-1)>>1));return true}}return false}};
+window.game={flowT:()=>{const a=performance.now();flow();const b=performance.now();eh=hash(enemies);const c=performance.now();econ(0.016);return [b-a,c-b,performance.now()-c]},dbg:()=>({arrows:arrows.length,decals:decals.length,sparks:sparks.length,nanE:enemies.filter(e=>!(e.x>=0)).length,spawnQ:spawnQ.length}),get state(){return{wave,enemies:enemies.length,soldiers:soldiers.length,res,pop,state,blds:blds.length}},update,startWave,place:(t,x,y)=>{build=t;place(x,y)},train:k=>{const b=blds.find(b=>TRAIN[b.type]&&TRAIN[b.type].includes(k));if(b){pay(S[k].cost);pop--;b.q.push(k)}},start:()=>$('go').click(),upAll:t=>{for(const b of blds.slice())if(b.type===t)doUp(b,true)},auto:t=>{const d=B[t];for(let r=3;r<30;r++)for(let k=0;k<40;k++){const a=Math.random()*7,x=Math.round(keep.x+1+Math.cos(a)*r),y=Math.round(keep.y+1+Math.sin(a)*r);if(canPlace(t,x,y)&&(!d.near||nearEff(x,y,d.w,d.h,d.near)>0.6)){build=t;place(x+((d.w-1)>>1),y+((d.h-1)>>1));return true}}return false}};
 }
 </script>
 </body>
