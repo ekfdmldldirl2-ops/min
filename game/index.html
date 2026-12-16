@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>마지막 성벽</title>
-<meta name="claude:search" content="숲 계곡·강 건너기·산악 협곡·설원 네 가지 지도와 쉬움·보통·어려움 난이도, 중세풍 배경 음악이 있는, 중세 성채를 지키는 실시간 전략 디펜스 게임. 나무·돌·식량·금을 모아 오두막, 농장, 성벽, 궁수탑, 병영을 짓고 업그레이드하며 창병·궁수·기사·치유사와 투석기로 사방에서 몰려오는 고블린, 고블린 궁수, 늑대 기수, 공성 망치, 트롤 무리를 15웨이브 동안 막아낸다. 위에서 내려다보는 캔버스 맵과 미니맵, 건설 바가 있는 RTS 타워 디펜스.">
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="숲 계곡·강 건너기·산악 협곡·설원 네 가지 지도와 쉬움·보통·어려움 난이도, 중세풍 배경 음악이 있는, 중세 성채를 지키는 실시간 전략 디펜스 게임. 나무·돌·식량·금을 모아 오두막, 농장, 성벽, 궁수탑, 병영을 짓고 업그레이드하며 창병·궁수·기사·치유사와 투석기로 사방에서 몰려오는 고블린, 고블린 궁수, 늑대 기수, 공성 망치, 트롤 무리를 15웨이브 동안 막아낸다. 위에서 내려다보는 캔버스 맵과 미니맵, 건설 바가 있는 RTS 타워 디펜스. 진행 상황을 저장하고 다른 기기에서도 이어할 수 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -56,6 +57,10 @@ footer small{color:var(--mute);font-size:12px}
 #over .diff button{background:var(--panel);border:1px solid var(--line);font-size:16px;padding:8px 10px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px}
 #over .diff button small{font-weight:400;color:var(--mute);font-size:12px;line-height:1.35}
 #over .diff button.sel{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+#over .go{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+#cont{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+#cont span{color:var(--mute);font-size:13px}
+#over #contBtn{background:var(--panel);border:1px solid var(--ok);color:var(--ink)}
 #over .lbl{margin:14px 0 0;color:var(--ink);font-weight:700}
 @media(max-width:700px){h1{font-size:22px}#mini{width:132px;height:88px}#panel{width:190px}header{padding:6px 10px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -66,7 +71,7 @@ footer small{color:var(--mute);font-size:12px}
 <header>
   <h1>마지막 <span>성벽</span></h1>
   <div id="res"></div>
-  <div id="wave"><span id="wtxt">준비 중</span><button id="call">지금 소집</button><button id="mus" class="on">음악 켜짐</button><button id="snd" class="on">효과음 켜짐</button><button id="pause">일시정지</button><button id="spd">1×</button></div>
+  <div id="wave"><span id="wtxt">준비 중</span><button id="call">지금 소집</button><button id="mus" class="on">음악 켜짐</button><button id="snd" class="on">효과음 켜짐</button><button id="save">저장</button><button id="pause">일시정지</button><button id="spd">1×</button></div>
 </header>
 <main id="stage">
   <canvas id="cv"></canvas>
@@ -83,11 +88,11 @@ footer small{color:var(--mute);font-size:12px}
       <li>건물을 눌러 <b>업그레이드</b>(최대 Lv3)하면 생산량·내구도·공격력이 올라가요.</li>
       <li>병영에서 창병·궁수·기사·치유사를, 공방에서 투석기를 만들 수 있어요.</li>
       <li>병영을 눌러 병사를 뽑고, 드래그로 선택한 뒤 <b>우클릭</b>(터치는 탭)으로 이동시키세요.</li>
-      <li>단축키: 1–8 건설 · Q 병사 전체 선택 · WASD 화면 이동 · 스페이스 웨이브 소집 · U 업그레이드 · P 일시정지 · M 효과음 · N 음악</li>
+      <li>단축키: 1–8 건설 · Q 병사 전체 선택 · WASD 화면 이동 · 스페이스 웨이브 소집 · U 업그레이드 · Ctrl+S 저장 · P 일시정지 · M 효과음 · N 음악</li>
     </ul>
     <p class="lbl">난이도</p><div class="diff"></div>
     <p class="lbl">지도</p><div class="diff mapsel"></div>
-    <button id="go">성문을 닫아라</button>
+    <div class="go"><button id="go">새 게임 · 성문을 닫아라</button><div id="cont"></div></div>
   </div></div>
 </main>
 <footer id="build"></footer>
@@ -337,6 +342,7 @@ function startWave(){
   sfx('horn');
   toast(`습격 ${w} — ${edges.map(e=>EDGE[e.e]).join(', ')}에서 ${list.length}마리가 옵니다!`+(nw.length?` 새로운 적: ${nw.map(t=>E[t].n).join(', ')}`:''));
   if(wave<MAXW){waveT=Math.max(38,62-wave*1.5)*D().gap;warn=pickEdges(wave+1)}
+  saveGame(true);
 }
 function spawn(q){
   for(let k=0;k<30;k++){
@@ -943,6 +949,7 @@ $('spd').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('spd').textContent=speed
 $('zin').onclick=()=>zoomAt(vw/2,vh/2,1.2);
 $('zout').onclick=()=>zoomAt(vw/2,vh/2,1/1.2);
 $('snd').onclick=()=>{audioInit();setMute(!muted);sfx('click')};
+$('save').onclick=()=>{if(started&&state==='play'){sfx('click');saveGame()}else toast('게임을 시작한 뒤 저장할 수 있어요')};
 $('mus').onclick=()=>{audioInit();setMusic(!musicOn);sfx('click')};
 addEventListener('pointerdown',audioInit);
 function diffUI(){
@@ -960,8 +967,97 @@ function begin(){audioInit();$('over').style.display='none';reset();started=true
 $('go').onclick=begin;
 diffUI();
 let started=false;
+
+/* ---------- save / load ---------- */
+let sdb=null,uid=null,saved=null,saving=false,saveAgain=false;
+const LKEY='ls-save';
+const rd=v=>Math.round(v*10)/10;
+function snapshot(){
+  return{v:1,at:Date.now(),mapT,diff,map:Array.from(map).join(''),res:{...res},pop,wave,waveT,time,growT,kills,
+    warn:warn.map(w=>({e:w.e,p:w.p})),spawnQ:spawnQ.map(q=>({at:q.at,t:q.t,w:{e:q.w.e,p:q.w.p}})),seen:[...seenE],
+    blds:blds.map(b=>[b.type,b.x,b.y,Math.round(b.hp),b.lv,b.q.join(','),rd(b.qt)]),
+    sol:soldiers.map(u=>[u.type,rd(u.x),rd(u.y),rd(u.hx),rd(u.hy),Math.round(u.hp),Math.round(u.max)]),
+    ene:enemies.filter(e=>!e.dead).map(e=>[e.t,rd(e.x),rd(e.y),Math.round(e.hp),Math.round(e.max)])};
+}
+const meta=g=>({at:g.at,wave:g.wave,mapT:g.mapT,diff:g.diff});
+function restore(g){
+  mapT=MAPS[g.mapT]?g.mapT:'forest';diff=DIFF[g.diff]?g.diff:'normal';
+  map=Uint8Array.from(g.map,c=>+c);
+  occ=new Int32Array(N);dist=new Float64Array(N);blds=[];bmap=new Map();
+  soldiers=[];enemies=[];arrows=[];decals=[];sparks=[];
+  res={...g.res};pop=g.pop;wave=g.wave;waveT=g.waveT;time=g.time;growT=g.growT;kills=g.kills;alarmT=0;nextId=0;
+  warn=g.warn;spawnQ=g.spawnQ;seenE.clear();g.seen.forEach(t=>seenE.add(t));
+  sel=[];selB=null;build=null;state='play';keep=null;
+  for(const [type,x,y,hp,lv,q,qt] of g.blds){
+    if(!B[type])continue;
+    const b=addB(type,x,y);b.lv=lv;b.max=maxHp(type,lv);b.hp=Math.min(b.max,hp);b.q=q?q.split(',').filter(k=>S[k]):[];b.qt=qt;
+    if(type==='keep')keep=b;
+  }
+  for(const [type,x,y,hx,hy,hp,max] of g.sol)if(S[type])soldiers.push({type,x,y,hx,hy,mode:'hold',hp,max,cool:0,a:Math.PI/2,flash:0,healT:0,fire:0});
+  for(const [t,x,y,hp,max] of g.ene)if(E[t])enemies.push({t,x,y,hp,max,cool:Math.random(),a:0,r:E[t].r,flash:0});
+  if(!keep)throw new Error('no keep');
+  renderTerrain();flow();dirty=false;flowT=0;
+  cam.z=Math.max(0.8,Math.min(1.4,vw/900));
+  cam.x=(keep.x+1.5)*T-vw/2/cam.z;cam.y=(keep.y+1.5)*T-vh/2/cam.z;clampCam();
+  lastPanel='';buildBar();
+}
+function readLocal(){try{const t=localStorage.getItem(LKEY);return t?JSON.parse(t):null}catch(e){return null}}
+async function saveGame(quiet){
+  if(!started||state!=='play')return;
+  const g=snapshot(),txt=JSON.stringify(g);
+  let local=false;try{localStorage.setItem(LKEY,txt);local=true}catch(e){}
+  saved={...meta(g),g};
+  if(!sdb){if(!quiet)toast(local?`이 기기에 저장했어요 · 습격 ${g.wave}`:'저장하지 못했어요');return}
+  if(saving){saveAgain=true;return}
+  saving=true;
+  try{
+    await sdb.doc(`data/users/${uid}/save`).set({...meta(g),data:txt});
+    if(!quiet)toast(`저장했어요 · 습격 ${g.wave} · 다른 기기에서도 이어할 수 있어요`);
+  }catch(e){if(!quiet)toast(local?'계정 저장에 실패해 이 기기에만 저장했어요':'저장하지 못했어요')}
+  saving=false;
+  if(saveAgain){saveAgain=false;saveGame(true)}
+}
+async function clearSave(){
+  saved=null;try{localStorage.removeItem(LKEY)}catch(e){}
+  if(sdb)try{await sdb.doc(`data/users/${uid}/save`).delete()}catch(e){}
+  contUI();
+}
+async function continueGame(){
+  let g=saved&&saved.g;
+  if(!g&&saved&&saved.txt)try{g=JSON.parse(saved.txt)}catch(e){}
+  if(!g){toast('저장된 게임을 읽지 못했어요');return}
+  try{restore(g)}catch(e){toast('저장된 게임을 불러오지 못했어요');reset();return}
+  audioInit();$('over').style.display='none';started=true;hud();
+  toast(`${MAPS[mapT].n} · ${D().n} — 습격 ${wave}에서 이어서 시작해요`);
+}
+function contUI(){
+  const el=$('cont');if(!el)return;
+  if(!saved){el.innerHTML='';return}
+  const d=new Date(saved.at),when=`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  const m=MAPS[saved.mapT]?MAPS[saved.mapT].n:'',df=DIFF[saved.diff]?DIFF[saved.diff].n:'';
+  el.innerHTML=`<button id="contBtn">이어하기</button><span></span>`;
+  el.querySelector('span').textContent=`습격 ${saved.wave}/${MAXW} · ${m} · ${df} · ${when} 저장`;
+  $('contBtn').onclick=continueGame;
+}
+function pickNewer(a,b){return !a?b:!b?a:(a.at>=b.at?a:b)}
+{
+  const l=readLocal();if(l&&l.at)saved={...meta(l),g:l};
+  contUI();
+  (async()=>{
+    try{
+      if(!window.claude||!claude.use)return;
+      const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+      if(!d||!u)return;
+      const id=await u.id();if(!id)return;
+      sdb=d;uid=id;
+      const snap=await d.doc(`data/users/${id}/save`).get();
+      if(snap.exists){const r=snap.data();if(r&&r.at&&typeof r.data==='string'){const remote={at:r.at,wave:r.wave,mapT:r.mapT,diff:r.diff,txt:r.data};if(!saved||remote.at>saved.at){saved=remote;contUI()}}}
+    }catch(e){}
+  })();
+}
+addEventListener('visibilitychange',()=>{if(document.hidden&&started&&state==='play')saveGame(true)});
 function end(win){
-  state=win?'win':'lose';sfx(win?'win':'lose');
+  state=win?'win':'lose';sfx(win?'win':'lose');clearSave();
   $('over').innerHTML=`<div class="card"><h2>${win?'성채를 <span>지켜냈다</span>':'성채가 <span>무너졌다</span>'}</h2><p>${win?`15번의 습격을 모두 막아냈습니다.`:`습격 ${wave}에서 버티지 못했습니다.`} 처치한 적 <b>${kills}</b> · 버틴 시간 <b>${Math.floor(time/60)}분 ${Math.floor(time%60)}초</b> · 난이도 <b>${D().n}</b> · 지도 <b>${MAPS[mapT].n}</b></p><p class="lbl">난이도</p><div class="diff"></div><p class="lbl">지도</p><div class="diff mapsel"></div><button id="go2">다시 하기</button></div>`;
   diffUI();
   $('over').style.display='flex';
@@ -1046,6 +1142,7 @@ addEventListener('keydown',ev=>{
   keys[ev.key]=true;
   if(!started||state!=='play')return;
   const k=ev.key.toLowerCase();
+  if(k==='s'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();saveGame();return}
   if(k>='1'&&k<='8'){build=ORDER[+k-1];selB=null;sel=[];buildBar()}
   else if(k==='escape'){build=null;sel=[];selB=null;buildBar()}
   else if(k==='q'){sel=soldiers.slice();selB=null}
