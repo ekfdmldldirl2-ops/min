@@ -60,7 +60,7 @@ footer small{color:var(--mute);font-size:12px}
 <header>
   <h1>마지막 <span>성벽</span></h1>
   <div id="res"></div>
-  <div id="wave"><span id="wtxt">준비 중</span><button id="call">지금 소집</button><button id="pause">일시정지</button><button id="spd">1×</button></div>
+  <div id="wave"><span id="wtxt">준비 중</span><button id="call">지금 소집</button><button id="snd" class="on">소리 켜짐</button><button id="pause">일시정지</button><button id="spd">1×</button></div>
 </header>
 <main id="stage">
   <canvas id="cv"></canvas>
@@ -75,7 +75,7 @@ footer small{color:var(--mute);font-size:12px}
       <li><b>오두막</b>으로 인구를 늘리고, <b>벌목소·채석장</b>은 숲과 바위 옆에 지으세요.</li>
       <li><b>성벽</b>은 드래그해서 길게 쌓을 수 있어요. 적은 가장 약한 길을 찾아 뚫고 옵니다.</li>
       <li>병영을 눌러 병사를 뽑고, 드래그로 선택한 뒤 <b>우클릭</b>(터치는 탭)으로 이동시키세요.</li>
-      <li>단축키: 1–7 건설 · Q 병사 전체 선택 · WASD 화면 이동 · 스페이스 웨이브 소집 · P 일시정지</li>
+      <li>단축키: 1–7 건설 · Q 병사 전체 선택 · WASD 화면 이동 · 스페이스 웨이브 소집 · P 일시정지 · M 소리</li>
     </ul>
     <button id="go">성문을 닫아라</button>
   </div></div>
@@ -155,7 +155,7 @@ function reset(){
   gen();
   occ=new Int32Array(N);dist=new Float64Array(N);blds=[];bmap=new Map();
   soldiers=[];enemies=[];arrows=[];decals=[];sparks=[];spawnQ=[];
-  res={wood:160,stone:40,food:60,gold:30};pop=6;wave=0;waveT=100;nextId=0;time=0;growT=0;kills=0;
+  res={wood:160,stone:40,food:60,gold:30};pop=6;wave=0;waveT=100;nextId=0;time=0;growT=0;kills=0;alarmT=0;
   sel=[];selB=null;build=null;state='play';
   keep=addB('keep',(W/2|0)-1,(H/2|0)-1);
   for(let i=0;i<3;i++){const x=(keep.x+0.5+i)*T,y=(keep.y+4)*T;soldiers.push({type:'spear',x,y,hx:x,hy:y,mode:'hold',hp:S.spear.hp,max:S.spear.hp,cool:0,a:Math.PI/2,flash:0})}
@@ -184,6 +184,7 @@ function removeB(b){
   blds.splice(blds.indexOf(b),1);bmap.delete(b.id);dirty=true;
   for(let k=0;k<10;k++)sparks.push({x:(b.x+Math.random()*b.w)*T,y:(b.y+Math.random()*b.h)*T,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,life:0.8,c:'#8a8178'});
   if(selB===b)selB=null;
+  sfx('collapse',(b.x+b.w/2)*T,(b.y+b.h/2)*T);
   if(b===keep)end(false);
 }
 function canPlace(type,x,y){
@@ -203,9 +204,9 @@ function place(tx,ty,quiet){
   if(!build)return;
   const d=B[build];
   const x=tx-((d.w-1)>>1),y=ty-((d.h-1)>>1);
-  if(!canPlace(build,x,y)){if(!quiet)toast('여기에는 지을 수 없어요');return}
-  if(!afford(d.cost)){if(!quiet)toast('자원이 부족해요');return}
-  pay(d.cost);addB(build,x,y);
+  if(!canPlace(build,x,y)){if(!quiet){toast('여기에는 지을 수 없어요');sfx('err')}return}
+  if(!afford(d.cost)){if(!quiet){toast('자원이 부족해요');sfx('err')}return}
+  pay(d.cost);addB(build,x,y);sfx(build==='wall'||build==='tower'?'stone':'place');
   if(build!=='wall'&&!keys.Shift){build=null;buildBar()}
 }
 
@@ -272,6 +273,7 @@ function startWave(){
   const span=4+w*0.6,edges=warn;
   list.forEach((t,i)=>spawnQ.push({at:time+(i/list.length)*span,t,w:edges[i%edges.length]}));
   spawnQ.sort((a,b)=>a.at-b.at);
+  sfx('horn');
   toast(`습격 ${w} — ${edges.map(e=>EDGE[e.e]).join(', ')}에서 ${list.length}마리가 옵니다!`);
   if(wave<MAXW){waveT=Math.max(38,62-wave*1.5);warn=pickEdges(wave+1)}
 }
@@ -287,6 +289,69 @@ function spawn(q){
     enemies.push({t:q.t,x:tx*T+T/2+(Math.random()-.5)*10,y:ty*T+T/2+(Math.random()-.5)*10,hp:d.hp*(1+wave*0.03),max:d.hp*(1+wave*0.03),cool:Math.random(),a:0,r:d.r,flash:0});
     return;
   }
+}
+
+/* ---------- sound ---------- */
+let ac=null,master=null,noiseBuf=null,muted=false,alarmT=0;
+try{muted=localStorage.getItem('ls-mute')==='1'}catch(e){}
+function audioInit(){
+  if(ac){if(ac.state==='suspended')ac.resume();return}
+  try{
+    ac=new(window.AudioContext||window.webkitAudioContext)();
+    master=ac.createGain();master.gain.value=muted?0:0.55;master.connect(ac.destination);
+    noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+    const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }catch(e){ac=null}
+}
+function env(g,t,vol,a,dur){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
+function tone(type,f0,f1,dur,vol,t,a=0.005,lp=0){
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;
+  o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  env(g,t,vol,a,dur);
+  if(lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.connect(f);f.connect(g)}else o.connect(g);
+  g.connect(master);o.start(t);o.stop(t+dur+0.05);
+}
+function hiss(dur,vol,type,freq,t,q=1){
+  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  n.buffer=noiseBuf;n.playbackRate.value=0.8+Math.random()*0.4;f.type=type;f.frequency.value=freq;f.Q.value=q;
+  env(g,t,vol,0.004,dur);n.connect(f);f.connect(g);g.connect(master);
+  n.start(t,Math.random()*0.5);n.stop(t+dur+0.05);
+}
+const SND={
+  shoot:(t,v)=>{hiss(0.05,0.12*v,'highpass',2600,t);tone('triangle',520+Math.random()*120,180,0.09,0.06*v,t)},
+  hit:(t,v)=>{hiss(0.05,0.2*v,'bandpass',1300+Math.random()*500,t,2);tone('square',140,90,0.04,0.03*v,t)},
+  die:(t,v)=>tone('square',620+Math.random()*200,170,0.13,0.045*v,t,0.005,2200),
+  dieBig:(t,v)=>{tone('sawtooth',170,45,0.4,0.14*v,t,0.01,900);hiss(0.25,0.12*v,'lowpass',500,t)},
+  thud:(t,v)=>{hiss(0.13,0.28*v,'lowpass',320,t);tone('sine',90,55,0.12,0.12*v,t)},
+  place:(t)=>{tone('triangle',230,200,0.07,0.12,t);hiss(0.08,0.12,'lowpass',900,t);tone('triangle',310,280,0.06,0.08,t+0.07)},
+  stone:(t)=>{hiss(0.05,0.14,'bandpass',1900,t,3);tone('sine',420,380,0.04,0.05,t)},
+  collapse:(t,v)=>{hiss(0.9,0.45*v,'lowpass',420,t);tone('sawtooth',95,30,0.7,0.12*v,t,0.01,500);hiss(0.4,0.15*v,'bandpass',1500,t+0.1,2)},
+  horn:(t)=>{for(const [f,vv] of [[147,0.16],[220,0.1],[294,0.05]]){tone('sawtooth',f*0.97,f,1.6,vv,t,0.25,900)}hiss(1.2,0.04,'bandpass',600,t)},
+  trained:(t,v)=>{tone('square',523,523,0.08,0.05*v,t,0.005,3000);tone('square',784,784,0.14,0.05*v,t+0.09,0.005,3000)},
+  click:(t)=>tone('sine',900,760,0.05,0.06,t),
+  err:(t)=>{tone('square',190,170,0.09,0.05,t,0.005,1200);tone('square',150,140,0.12,0.05,t+0.1,0.005,1200)},
+  bell:(t)=>{for(const [f,vv] of [[1180,0.12],[1770,0.06],[2650,0.03]])tone('sine',f,f,1.4,vv,t,0.003);tone('sine',1180,1180,1.2,0.08,t+0.45,0.003)},
+  win:(t)=>[523,659,784,1047].forEach((f,i)=>{tone('triangle',f,f,0.5,0.12,t+i*0.16,0.01);tone('square',f/2,f/2,0.4,0.03,t+i*0.16,0.01,1500)}),
+  lose:(t)=>[392,330,262,196].forEach((f,i)=>tone('sawtooth',f,f*0.96,0.6,0.09,t+i*0.3,0.02,1100))
+};
+const GAP={shoot:0.045,hit:0.035,die:0.04,dieBig:0.08,thud:0.09,stone:0.05,trained:0.1,collapse:0.15};
+const lastSnd={};
+function sfx(name,x,y){
+  if(!ac||muted)return;
+  const t=ac.currentTime;
+  if(GAP[name]&&lastSnd[name]&&t-lastSnd[name]<GAP[name])return;
+  let v=1;
+  if(x!==undefined){
+    const sx=(x-cam.x)*cam.z,sy=(y-cam.y)*cam.z,off=Math.max(0,-sx,sx-vw,-sy,sy-vh);
+    v=Math.max(0,1-off/500)*Math.min(1,0.55+cam.z*0.35);if(v<0.05)return;
+  }
+  lastSnd[name]=t;
+  try{SND[name](t+0.01,v)}catch(e){}
+}
+function setMute(m){
+  muted=m;try{localStorage.setItem('ls-mute',m?'1':'0')}catch(e){}
+  if(master)master.gain.value=m?0:0.55;
+  $('snd').textContent=m?'소리 꺼짐':'소리 켜짐';$('snd').classList.toggle('on',!m);
 }
 
 /* ---------- update ---------- */
@@ -308,9 +373,9 @@ const idle=()=>pop-blds.reduce((s,b)=>s+b.work,0);
 
 function hurtE(e,d){
   e.hp-=d;e.flash=0.12;
-  if(e.hp<=0&&!e.dead){e.dead=true;kills++;res.gold+=E[e.t].gold;decals.push({x:e.x,y:e.y,r:e.r,life:25});if(decals.length>500)decals.shift()}
+  if(e.hp<=0&&!e.dead){e.dead=true;sfx(e.t==='gob'?'die':'dieBig',e.x,e.y);kills++;res.gold+=E[e.t].gold;decals.push({x:e.x,y:e.y,r:e.r,life:25});if(decals.length>500)decals.shift()}
 }
-function shoot(x,y,t,dmg,kind){arrows.push({x,y,t,tx:t.x,ty:t.y,dmg,kind})}
+function shoot(x,y,t,dmg,kind){arrows.push({x,y,t,tx:t.x,ty:t.y,dmg,kind});sfx('shoot',x,y)}
 
 function updEnemies(dt){
   for(const e of enemies){
@@ -319,7 +384,7 @@ function updEnemies(dt){
     const s=nearest(sh,e.x,e.y,e.r+40);
     if(s){
       const dd=Math.hypot(s.x-e.x,s.y-e.y);
-      if(dd<=e.r+12){e.a=Math.atan2(s.y-e.y,s.x-e.x);if(e.cool<=0){e.cool=d.rate;s.hp-=d.dmg;s.flash=0.12}}
+      if(dd<=e.r+12){e.a=Math.atan2(s.y-e.y,s.x-e.x);if(e.cool<=0){e.cool=d.rate;s.hp-=d.dmg;s.flash=0.12;sfx('hit',s.x,s.y)}}
       else step(e,s.x,s.y,d.spd,dt,true);
       continue;
     }
@@ -352,7 +417,7 @@ function updEnemies(dt){
 function hit(e,b,d){
   if(!b)return;
   e.a=Math.atan2((b.y+b.h/2)*T-e.y,(b.x+b.w/2)*T-e.x);
-  if(e.cool<=0){e.cool=d.rate;b.hp-=d.dmg*d.bd;b.hit=0.15;if(b.hp<=0)removeB(b)}
+  if(e.cool<=0){e.cool=d.rate;b.hp-=d.dmg*d.bd;b.hit=0.15;sfx('thud',e.x,e.y);if(b===keep&&b.hp<b.max*0.6&&time>alarmT){alarmT=time+10;sfx('bell');toast('성채가 공격받고 있어요!')}if(b.hp<=0)removeB(b)}
 }
 
 function updSoldiers(dt){
@@ -365,7 +430,7 @@ function updSoldiers(dt){
       const dd=Math.hypot(t.x-s.x,t.y-s.y);
       if(dd<=d.range+t.r){
         s.a=Math.atan2(t.y-s.y,t.x-s.x);
-        if(s.cool<=0){s.cool=d.rate;if(s.type==='archer')shoot(s.x,s.y,t,d.dmg,'a');else hurtE(t,d.dmg)}
+        if(s.cool<=0){s.cool=d.rate;if(s.type==='archer')shoot(s.x,s.y,t,d.dmg,'a');else{hurtE(t,d.dmg);sfx('hit',t.x,t.y)}}
       }else step(s,t.x,t.y,d.spd,dt,false);
     }else if(Math.hypot(s.hx-s.x,s.hy-s.y)>3)step(s,s.hx,s.hy,d.spd,dt,false);
   }
@@ -389,7 +454,7 @@ function updBuildings(dt){
       if(b.qt>=S[k].t){
         b.qt=0;b.q.shift();
         const x=(b.x+b.w/2)*T+(Math.random()-.5)*20,y=(b.y+b.h)*T+14;
-        soldiers.push({type:k,x,y:(b.y+b.h)*T,hx:x,hy:y+Math.random()*16,mode:'move',hp:S[k].hp,max:S[k].hp,cool:0,a:Math.PI/2,flash:0});
+        sfx('trained',x,(b.y+b.h)*T);soldiers.push({type:k,x,y:(b.y+b.h)*T,hx:x,hy:y+Math.random()*16,mode:'move',hp:S[k].hp,max:S[k].hp,cool:0,a:Math.PI/2,flash:0});
       }
     }
   }
@@ -604,10 +669,9 @@ $('panel').addEventListener('click',ev=>{
   const btn=ev.target.closest('button');if(!btn)return;const a=btn.dataset.act;
   if(a==='train'&&selB){
     const k=btn.dataset.k;
-    if(!afford(S[k].cost))return toast('자원이 부족해요');
-    if(idle()<1&&pop<1)return toast('놀고 있는 일꾼이 없어요');
-    if(pop<1)return toast('일꾼이 없어요');
-    pay(S[k].cost);pop--;selB.q.push(k);
+    if(!afford(S[k].cost)){sfx('err');return toast('자원이 부족해요')}
+    if(pop<1){sfx('err');return toast('일꾼이 없어요')}
+    pay(S[k].cost);pop--;selB.q.push(k);sfx('click');
   }else if(a==='del'&&selB){
     const c=B[selB.type].cost;for(const k in c)res[k]+=c[k]/2;removeB(selB);
   }else if(a==='clear')sel=[];
@@ -617,17 +681,19 @@ $('build').addEventListener('click',ev=>{
   const btn=ev.target.closest('button');if(!btn)return;const k=btn.dataset.b;
   if(k==='all'){sel=soldiers.slice();selB=null;build=null;if(!sel.length)toast('병사가 없어요. 병영에서 훈련하세요');}
   else{build=build===k?null:k;selB=null;sel=[]}
-  buildBar();hud();
+  sfx('click');buildBar();hud();
 });
 $('call').onclick=()=>{if(wave<MAXW&&state==='play'){res.gold+=Math.floor(waveT*0.4);startWave()}};
 $('pause').onclick=()=>{paused=!paused;$('pause').classList.toggle('on',paused);$('pause').textContent=paused?'계속':'일시정지'};
 $('spd').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('spd').textContent=speed+'×'};
 $('zin').onclick=()=>zoomAt(vw/2,vh/2,1.2);
 $('zout').onclick=()=>zoomAt(vw/2,vh/2,1/1.2);
-$('go').onclick=()=>{$('over').style.display='none';if(state!=='play')reset();started=true;toast('오두막과 농장부터 지어 보세요. 첫 습격까지 100초!')};
+$('snd').onclick=()=>{audioInit();setMute(!muted);sfx('click')};
+addEventListener('pointerdown',audioInit);
+$('go').onclick=()=>{audioInit();$('over').style.display='none';if(state!=='play')reset();started=true;toast('오두막과 농장부터 지어 보세요. 첫 습격까지 100초!')};
 let started=false;
 function end(win){
-  state=win?'win':'lose';
+  state=win?'win':'lose';sfx(win?'win':'lose');
   $('over').innerHTML=`<div class="card"><h2>${win?'성채를 <span>지켜냈다</span>':'성채가 <span>무너졌다</span>'}</h2><p>${win?`15번의 습격을 모두 막아냈습니다.`:`습격 ${wave}에서 버티지 못했습니다.`} 처치한 적 <b>${kills}</b> · 버틴 시간 <b>${Math.floor(time/60)}분 ${Math.floor(time%60)}초</b></p><button id="go2">다시 하기</button></div>`;
   $('over').style.display='grid';
   $('go2').onclick=()=>{$('over').style.display='none';reset()};
@@ -644,6 +710,7 @@ function order(p){
   const ss=sel.slice().sort((a,b)=>(a.type>b.type?1:-1));
   ss.forEach((s,i)=>{const c=i%cols,r=(i/cols)|0;s.hx=p.x+(c-(cols-1)/2)*sp;s.hy=p.y+(r-(Math.ceil(n/cols)-1)/2)*sp;s.mode='move'});
   for(let k=0;k<6;k++)sparks.push({x:p.x,y:p.y,vx:Math.cos(k)*40,vy:Math.sin(k)*40,life:0.5,c:'#f2ead9'});
+  sfx('click');
 }
 function pickAt(p){
   let best=null,bd=14*14;
@@ -715,6 +782,7 @@ addEventListener('keydown',ev=>{
   else if(k==='q'){sel=soldiers.slice();selB=null}
   else if(k===' '){ev.preventDefault();$('call').click()}
   else if(k==='p')$('pause').click();
+  else if(k==='m')$('snd').click();
   else if((k==='delete'||k==='backspace')&&selB&&selB!==keep){const c=B[selB.type].cost;for(const r in c)res[r]+=c[r]/2;removeB(selB)}
   hud();
 });
@@ -723,6 +791,7 @@ addEventListener('keyup',ev=>{keys[ev.key]=false});
 /* ---------- loop ---------- */
 function resize(){dpr=Math.min(2,devicePixelRatio||1);vw=stage.clientWidth;vh=stage.clientHeight;cv.width=vw*dpr;cv.height=vh*dpr;if(keep)clampCam()}
 new ResizeObserver(resize).observe(stage);resize();
+setMute(muted);
 reset();hud();
 let last=performance.now(),hudT=0;
 function loop(now){
