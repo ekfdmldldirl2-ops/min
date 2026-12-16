@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>마지막 성벽</title>
-<meta name="claude:search" content="중세 성채를 지키는 실시간 전략 디펜스 게임. 나무·돌·식량·금을 모아 오두막, 농장, 성벽, 궁수탑, 병영을 짓고 창병·궁수·기사를 뽑아 사방에서 몰려오는 수백 마리 고블린과 트롤 무리를 15웨이브 동안 막아낸다. 위에서 내려다보는 캔버스 맵과 미니맵, 건설 바가 있는 RTS 타워 디펜스.">
+<meta name="claude:search" content="쉬움·보통·어려움 난이도를 고를 수 있는, 중세 성채를 지키는 실시간 전략 디펜스 게임. 나무·돌·식량·금을 모아 오두막, 농장, 성벽, 궁수탑, 병영을 짓고 창병·궁수·기사를 뽑아 사방에서 몰려오는 수백 마리 고블린과 트롤 무리를 15웨이브 동안 막아낸다. 위에서 내려다보는 캔버스 맵과 미니맵, 건설 바가 있는 RTS 타워 디펜스.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -51,6 +51,11 @@ main{position:relative;overflow:hidden;background:#20303a}
 footer{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-top:2px solid var(--line)}
 footer button{flex:none;display:flex;flex-direction:column;align-items:flex-start;min-width:94px;padding:5px 10px;text-align:left}
 footer small{color:var(--mute);font-size:12px}
+#over .diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 16px}
+#over .diff button{background:var(--panel);border:1px solid var(--line);font-size:16px;padding:8px 10px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px}
+#over .diff button small{font-weight:400;color:var(--mute);font-size:12px;line-height:1.35}
+#over .diff button.sel{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+#over .lbl{margin:14px 0 0;color:var(--ink);font-weight:700}
 @media(max-width:700px){h1{font-size:22px}#mini{width:132px;height:88px}#panel{width:190px}header{padding:6px 10px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
@@ -77,6 +82,7 @@ footer small{color:var(--mute);font-size:12px}
       <li>병영을 눌러 병사를 뽑고, 드래그로 선택한 뒤 <b>우클릭</b>(터치는 탭)으로 이동시키세요.</li>
       <li>단축키: 1–7 건설 · Q 병사 전체 선택 · WASD 화면 이동 · 스페이스 웨이브 소집 · P 일시정지 · M 소리</li>
     </ul>
+    <p class="lbl">난이도</p><div class="diff"></div>
     <button id="go">성문을 닫아라</button>
   </div></div>
 </main>
@@ -110,6 +116,13 @@ const E={
   troll:{hp:1200,spd:24,dmg:50,rate:1.8,r:14,bd:2,gold:20,col:'#4c6a5f'}
 };
 const EDGE=['북쪽','동쪽','남쪽','서쪽'];
+const DIFF={
+  easy:{n:'쉬움',d:'적이 적고 약해요. 첫 습격까지 140초',cnt:0.7,hp:0.8,dmg:0.75,first:140,gap:1.25,res:{wood:250,stone:80,food:100,gold:60}},
+  normal:{n:'보통',d:'기본 난이도. 첫 습격까지 100초',cnt:1,hp:1,dmg:1,first:100,gap:1,res:{wood:160,stone:40,food:60,gold:30}},
+  hard:{n:'어려움',d:'더 많고 질긴 무리가 더 빨리 와요',cnt:1.35,hp:1.25,dmg:1.2,first:75,gap:0.85,res:{wood:120,stone:20,food:40,gold:20}}
+};
+let diff='normal';try{const v=localStorage.getItem('ls-diff');if(DIFF[v])diff=v}catch(e){}
+const D=()=>DIFF[diff];
 
 let seed=(Date.now()%100000)+7;
 const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
@@ -155,7 +168,7 @@ function reset(){
   gen();
   occ=new Int32Array(N);dist=new Float64Array(N);blds=[];bmap=new Map();
   soldiers=[];enemies=[];arrows=[];decals=[];sparks=[];spawnQ=[];
-  res={wood:160,stone:40,food:60,gold:30};pop=6;wave=0;waveT=100;nextId=0;time=0;growT=0;kills=0;alarmT=0;
+  res={...D().res};pop=6;wave=0;waveT=D().first;nextId=0;time=0;growT=0;kills=0;alarmT=0;
   sel=[];selB=null;build=null;state='play';
   keep=addB('keep',(W/2|0)-1,(H/2|0)-1);
   for(let i=0;i<3;i++){const x=(keep.x+0.5+i)*T,y=(keep.y+4)*T;soldiers.push({type:'spear',x,y,hx:x,hy:y,mode:'hold',hp:S.spear.hp,max:S.spear.hp,cool:0,a:Math.PI/2,flash:0})}
@@ -267,7 +280,7 @@ function pickEdges(w){
 function startWave(){
   wave++;
   const w=wave,list=[];
-  const gob=Math.round(4+w*4+w*w*0.55),brute=w>=3?Math.round((w-2)*1.6+(w-2)**2*0.18):0,troll=w>=8?Math.floor((w-6)/2):0;
+  const k=D().cnt,gob=Math.round((4+w*4+w*w*0.55)*k),brute=w>=3?Math.round(((w-2)*1.6+(w-2)**2*0.18)*k):0,troll=w>=8?Math.round(Math.floor((w-6)/2)*k):0;
   for(let i=0;i<gob;i++)list.push('gob');for(let i=0;i<brute;i++)list.push('brute');for(let i=0;i<troll;i++)list.push('troll');
   list.sort(()=>Math.random()-.5);
   const span=4+w*0.6,edges=warn;
@@ -275,7 +288,7 @@ function startWave(){
   spawnQ.sort((a,b)=>a.at-b.at);
   sfx('horn');
   toast(`습격 ${w} — ${edges.map(e=>EDGE[e.e]).join(', ')}에서 ${list.length}마리가 옵니다!`);
-  if(wave<MAXW){waveT=Math.max(38,62-wave*1.5);warn=pickEdges(wave+1)}
+  if(wave<MAXW){waveT=Math.max(38,62-wave*1.5)*D().gap;warn=pickEdges(wave+1)}
 }
 function spawn(q){
   for(let k=0;k<30;k++){
@@ -286,7 +299,7 @@ function spawn(q){
     const i=ty*W+tx;
     if(map[i]===3||occ[i]||!isFinite(dist[i]))continue;
     const d=E[q.t];
-    enemies.push({t:q.t,x:tx*T+T/2+(Math.random()-.5)*10,y:ty*T+T/2+(Math.random()-.5)*10,hp:d.hp*(1+wave*0.03),max:d.hp*(1+wave*0.03),cool:Math.random(),a:0,r:d.r,flash:0});
+    enemies.push({t:q.t,x:tx*T+T/2+(Math.random()-.5)*10,y:ty*T+T/2+(Math.random()-.5)*10,hp:d.hp*(1+wave*0.03)*D().hp,max:d.hp*(1+wave*0.03)*D().hp,cool:Math.random(),a:0,r:d.r,flash:0});
     return;
   }
 }
@@ -384,7 +397,7 @@ function updEnemies(dt){
     const s=nearest(sh,e.x,e.y,e.r+40);
     if(s){
       const dd=Math.hypot(s.x-e.x,s.y-e.y);
-      if(dd<=e.r+12){e.a=Math.atan2(s.y-e.y,s.x-e.x);if(e.cool<=0){e.cool=d.rate;s.hp-=d.dmg;s.flash=0.12;sfx('hit',s.x,s.y)}}
+      if(dd<=e.r+12){e.a=Math.atan2(s.y-e.y,s.x-e.x);if(e.cool<=0){e.cool=d.rate;s.hp-=d.dmg*D().dmg;s.flash=0.12;sfx('hit',s.x,s.y)}}
       else step(e,s.x,s.y,d.spd,dt,true);
       continue;
     }
@@ -417,7 +430,7 @@ function updEnemies(dt){
 function hit(e,b,d){
   if(!b)return;
   e.a=Math.atan2((b.y+b.h/2)*T-e.y,(b.x+b.w/2)*T-e.x);
-  if(e.cool<=0){e.cool=d.rate;b.hp-=d.dmg*d.bd;b.hit=0.15;sfx('thud',e.x,e.y);if(b===keep&&b.hp<b.max*0.6&&time>alarmT){alarmT=time+10;sfx('bell');toast('성채가 공격받고 있어요!')}if(b.hp<=0)removeB(b)}
+  if(e.cool<=0){e.cool=d.rate;b.hp-=d.dmg*d.bd*D().dmg;b.hit=0.15;sfx('thud',e.x,e.y);if(b===keep&&b.hp<b.max*0.6&&time>alarmT){alarmT=time+10;sfx('bell');toast('성채가 공격받고 있어요!')}if(b.hp<=0)removeB(b)}
 }
 
 function updSoldiers(dt){
@@ -642,7 +655,7 @@ function hud(){
   const c=cap(),ld=idle();
   $('res').innerHTML=RES.map(([k,n,col])=>`<span><i style="background:${col}"></i>${n} ${Math.floor(res[k])}</span>`).join('')
     +`<span>인구 ${pop+soldiers.length}/${c} <small>(놀고 있는 일꾼 ${ld})</small></span>`;
-  $('wtxt').textContent=state!=='play'?'':wave>=MAXW?`마지막 습격 · 남은 적 ${enemies.length+spawnQ.length}`:`습격 ${wave+1}/${MAXW} · ${Math.ceil(waveT)}초 · ${warn.map(w=>EDGE[w.e]).join(', ')}`+(enemies.length?` · 적 ${enemies.length}`:'');
+  $('wtxt').textContent=state!=='play'||!started?'':D().n+' · '+(wave>=MAXW?`마지막 습격 · 남은 적 ${enemies.length+spawnQ.length}`:`습격 ${wave+1}/${MAXW} · ${Math.ceil(waveT)}초 · ${warn.map(w=>EDGE[w.e]).join(', ')}`+(enemies.length?` · 적 ${enemies.length}`:''));
   $('call').disabled=wave>=MAXW||state!=='play';
   for(const btn of $('build').children){const k=btn.dataset.b;if(B[k])btn.classList.toggle('no',!afford(B[k].cost))}
   panel();
@@ -690,13 +703,24 @@ $('zin').onclick=()=>zoomAt(vw/2,vh/2,1.2);
 $('zout').onclick=()=>zoomAt(vw/2,vh/2,1/1.2);
 $('snd').onclick=()=>{audioInit();setMute(!muted);sfx('click')};
 addEventListener('pointerdown',audioInit);
-$('go').onclick=()=>{audioInit();$('over').style.display='none';if(state!=='play')reset();started=true;toast('오두막과 농장부터 지어 보세요. 첫 습격까지 100초!')};
+function diffUI(){
+  for(const el of document.querySelectorAll('#over .diff'))el.innerHTML=Object.keys(DIFF).map(k=>`<button data-diff="${k}" class="${k===diff?'sel':''}" aria-pressed="${k===diff}">${DIFF[k].n}<small>${DIFF[k].d}</small></button>`).join('');
+}
+$('over').addEventListener('click',ev=>{
+  const btn=ev.target.closest('[data-diff]');if(!btn)return;
+  diff=btn.dataset.diff;try{localStorage.setItem('ls-diff',diff)}catch(e){}
+  audioInit();sfx('click');diffUI();
+});
+function begin(){audioInit();$('over').style.display='none';reset();started=true;hud();toast(`${D().n} — 오두막과 농장부터 지어 보세요. 첫 습격까지 ${D().first}초!`)}
+$('go').onclick=begin;
+diffUI();
 let started=false;
 function end(win){
   state=win?'win':'lose';sfx(win?'win':'lose');
-  $('over').innerHTML=`<div class="card"><h2>${win?'성채를 <span>지켜냈다</span>':'성채가 <span>무너졌다</span>'}</h2><p>${win?`15번의 습격을 모두 막아냈습니다.`:`습격 ${wave}에서 버티지 못했습니다.`} 처치한 적 <b>${kills}</b> · 버틴 시간 <b>${Math.floor(time/60)}분 ${Math.floor(time%60)}초</b></p><button id="go2">다시 하기</button></div>`;
+  $('over').innerHTML=`<div class="card"><h2>${win?'성채를 <span>지켜냈다</span>':'성채가 <span>무너졌다</span>'}</h2><p>${win?`15번의 습격을 모두 막아냈습니다.`:`습격 ${wave}에서 버티지 못했습니다.`} 처치한 적 <b>${kills}</b> · 버틴 시간 <b>${Math.floor(time/60)}분 ${Math.floor(time%60)}초</b> · 난이도 <b>${D().n}</b></p><p class="lbl">난이도</p><div class="diff"></div><button id="go2">다시 하기</button></div>`;
+  diffUI();
   $('over').style.display='grid';
-  $('go2').onclick=()=>{$('over').style.display='none';reset()};
+  $('go2').onclick=begin;
 }
 
 /* ---------- input ---------- */
