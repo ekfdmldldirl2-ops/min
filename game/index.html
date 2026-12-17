@@ -238,24 +238,28 @@ const B={
   keep:{n:'성채',w:3,h:3,hp:4000,cost:{},range:7*T,dmg:12,rate:0.8},
   house:{n:'오두막',w:2,h:2,hp:220,cost:{wood:30},d:'인구 한도 +5'},
   farm:{n:'농장',w:2,h:2,hp:160,cost:{wood:40},work:2,d:'일꾼 2 · 식량 생산'},
-  lumber:{n:'벌목소',w:2,h:2,hp:220,cost:{wood:45},work:2,d:'일꾼 2 · 주변 숲에서 나무',near:1},
-  quarry:{n:'채석장',w:2,h:2,hp:260,cost:{wood:60},work:3,d:'일꾼 3 · 주변 바위에서 돌',near:2},
-  mine:{n:'철광산',w:2,h:2,hp:300,cost:{wood:70,stone:30},work:3,d:'일꾼 3 · 주변 철광석에서 철',near:5},
+  lumber:{n:'벌목소',w:2,h:2,hp:220,cost:{wood:35},work:2,d:'일꾼 2 · 나무꾼이 숲을 베어 와요',near:1},
+  quarry:{n:'채석장',w:2,h:2,hp:260,cost:{wood:55},work:3,d:'일꾼 3 · 석공이 바위를 깨 와요',near:2},
+  mine:{n:'철광산',w:2,h:2,hp:300,cost:{wood:70,stone:30},work:3,d:'일꾼 3 · 광부가 철광석을 캐 와요',near:5},
   wall:{n:'성벽',w:1,h:1,hp:450,cost:{stone:5},d:'드래그해서 길게 쌓기'},
   gate:{n:'성문',w:1,h:1,hp:520,cost:{wood:10,stone:12},d:'아군만 지나가는 문'},
   tower:{n:'궁수탑',w:1,h:1,hp:380,cost:{wood:30,stone:35},range:7*T,dmg:14,rate:0.7,d:'화살 사격 · 사거리 7'},
   barracks:{n:'병영',w:3,h:2,hp:600,cost:{wood:80,stone:50},d:'병사 훈련'},
   workshop:{n:'공방',w:3,h:2,hp:500,cost:{wood:120,stone:60},d:'투석기 제작'},
   smith:{n:'대장간',w:2,h:2,hp:400,cost:{wood:100,stone:80},d:'무기·갑옷·화살촉 연구'},
-  market:{n:'시장',w:2,h:2,hp:350,cost:{wood:90,stone:30},d:'자원 교환 · 금 수입'}
+  market:{n:'시장',w:2,h:2,hp:350,cost:{wood:90,stone:30},d:'자원 교환 · 금 수입'},
+  fishery:{n:'어부 오두막',w:2,h:2,hp:200,cost:{wood:35},work:2,d:'일꾼 2 · 주변 물에서 물고기',near:3},
+  mage:{n:'마법탑',w:1,h:1,hp:420,cost:{stone:60,gold:40,iron:15},range:6*T,dmg:22,rate:1.6,d:'광역 마법 · 사거리 6'}
 };
 const BINFO={
   keep:'왕국의 심장이에요. 무너지면 패배해요. 스스로 화살을 쏘고, 병사를 주둔시키면 더 많이 쏘아요. 영웅도 여기서 불러요.',
   house:'주민이 사는 집이에요. 인구 한도를 5 늘려요. 식량이 있으면 주민이 5초마다 한 명씩 늘어요.',
   farm:'일꾼 2명이 식량을 길러요. 가을에 가장 많이 나고 겨울에는 거의 자라지 않아요.',
-  lumber:'일꾼 2명이 주변 숲에서 나무를 베요. 숲이 가까울수록 효율(%)이 높아요.',
-  quarry:'일꾼 3명이 주변 바위에서 돌을 캐요. 바위가 가까울수록 효율(%)이 높아요.',
-  mine:'일꾼 3명이 붉은 철광석 바위에서 철을 캐요. 철광석이 가까울수록 효율(%)이 높아요. 철은 기사·투석기·연구·3레벨 업그레이드에 써요.',
+  lumber:'나무꾼 2명이 가까운 숲으로 걸어가 나무를 베어 와요. 벤 숲은 빈 땅이 돼요. 숲이 가까울수록 빨리 모여요.',
+  fishery:'어부 2명이 주변 물에서 물고기를 잡아 식량을 모아요. 물이 많을수록 효율(%)이 높아요. 겨울에도 농장보다 덜 줄어요.',
+  mage:'마법 구슬을 쏘아 맞은 자리 주변의 적 모두에게 피해를 줘요. 몰려오는 무리에 강해요. 철과 금이 필요해요.',
+  quarry:'석공 3명이 가까운 바위로 걸어가 돌을 깨 와요. 다 캔 바위는 빈 땅이 돼요.',
+  mine:'광부 3명이 붉은 철광석 바위에서 철을 캐 와요. 철을 다 캐면 평범한 바위로 남아요. 철은 기사·투석기·연구·3레벨 업그레이드에 써요.',
   wall:'적의 길을 막아요. 드래그해서 길게 쌓아요. 아군 병사도 지나가지 못하니 성문을 함께 두세요. 적은 가장 가까운 건물부터 부숴요.',
   gate:'성벽 사이에 끼워 넣는 문이에요. 아군 병사만 지나다닐 수 있고, 적에게는 벽처럼 막혀요.',
   tower:'사거리 안의 적에게 화살을 쏘는 방어탑이에요. 병사를 2명까지 주둔시키면 화살을 더 쏘아요.',
@@ -265,7 +269,7 @@ const BINFO={
   market:'자원을 금으로, 금을 자원으로 바꿔요. 가만히 있어도 금이 조금씩 들어와요.'
 };
 const SINFO={spear:'튼튼한 기본 근접 병사. 앞줄을 맡아요.',archer:'멀리서 화살을 쏴요. 비가 오면 사거리가 줄어요.',knight:'철로 무장한 아주 강한 근접 병사.',xbow:'철 석궁으로 멀리서 강한 화살을 쏴요. 느리지만 한 발이 아파요.',shield:'철 방패로 받는 피해를 절반으로 줄이는 탱커. 앞줄에서 적을 붙잡아요.',healer:'다친 아군을 치료해요.',catapult:'멀리 있는 무리에 범위 피해. 가까운 적은 못 맞혀요.',militia:'C 주문으로 잠깐 부르는 민병. 시간이 지나면 흩어져요.',hero:'성채에서 한 명만 부를 수 있어요. 레벨이 오르고 R 키로 회전 베기를 써요.'};
-const BT={gate:3,mine:10,house:6,farm:7,lumber:7,quarry:9,wall:1.2,tower:8,barracks:14,workshop:16,smith:14,market:12};
+const BT={fishery:7,mage:10,gate:3,mine:10,house:6,farm:7,lumber:7,quarry:9,wall:1.2,tower:8,barracks:14,workshop:16,smith:14,market:12};
 const garCap=b=>b.bt<1?0:b.type==='keep'?6+2*(b.lv-1):b.type==='tower'?1+b.lv:0;
 const canGar=s=>s.type!=='hero'&&s.type!=='catapult'&&s.type!=='militia';
 const SEASONS=[{n:'봄',farm:1,eat:1,d:'농장 생산 보통'},{n:'여름',farm:1.25,eat:1,d:'농장 생산 +25%'},{n:'가을',farm:1.5,eat:1,d:'수확철! 농장 생산 +50%'},{n:'겨울',farm:0.2,eat:1.4,d:'농장 생산 -80%, 식량 소비 +40% — 미리 비축하세요'}];
@@ -279,11 +283,11 @@ const addShake=v=>{if(!RM)shake=Math.min(14,shake+v)};
 let lastSeason=0,starveT=0,menuOn=false,guideOn=false;
 const ro=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로')};
 const lack=c=>Object.keys(c).filter(k=>res[k]<c[k]).map(k=>`${RES.find(r=>r[0]===k)[1]} ${Math.ceil(c[k]-res[k])}`).join(', ')+' 더 필요';
-const CATS=[['eco','경제',['house','farm','lumber','quarry','mine','market']],['def','방어',['wall','gate','tower']],['mil','군사',['barracks','workshop','smith']]];
+const CATS=[['eco','경제',['house','farm','fishery','lumber','quarry','mine','market']],['def','방어',['wall','gate','tower','mage']],['mil','군사',['barracks','workshop','smith']]];
 let cat='eco';
 const catOf=k=>(CATS.find(c=>c[2].includes(k))||CATS[0])[0];
-const KEYS=['1','2','3','4','5','6','7','8','9','0','-','='];
-const ORDER=['house','farm','lumber','quarry','mine','wall','tower','barracks','workshop','smith','market','gate'];
+const KEYS=['1','2','3','4','5','6','7','8','9','0','-','=','[',']'];
+const ORDER=['house','farm','lumber','quarry','mine','wall','tower','barracks','workshop','smith','market','gate','fishery','mage'];
 const TRAIN={barracks:['spear','archer','knight','healer','xbow','shield'],workshop:['catapult']};
 const S={
   spear:{n:'창병',hp:150,dmg:14,range:16,rate:0.9,spd:60,cost:{food:25,gold:10},t:5,col:'#3b6fd1'},
@@ -351,9 +355,9 @@ const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<111
 const seenE=new Set();
 const EDGE=['북쪽','동쪽','남쪽','서쪽'];
 const DIFF={
-  easy:{n:'쉬움',d:'적이 적고 약해요. 첫 습격까지 200초',cnt:0.7,hp:0.8,dmg:0.75,first:200,gap:1.3,res:{wood:250,stone:80,iron:30,food:100,gold:60}},
-  normal:{n:'보통',d:'기본 난이도. 첫 습격까지 160초',cnt:1,hp:1,dmg:1,first:160,gap:1,res:{wood:160,stone:40,iron:0,food:60,gold:30}},
-  hard:{n:'어려움',d:'더 많고 질긴 무리. 첫 습격까지 130초',cnt:1.25,hp:1.18,dmg:1.12,first:130,gap:0.9,res:{wood:120,stone:20,iron:0,food:40,gold:20}}
+  easy:{n:'쉬움',d:'적이 적고 약해요. 첫 습격까지 200초',cnt:0.7,hp:0.8,dmg:0.75,first:200,gap:1.3,res:{wood:280,stone:90,iron:30,food:130,gold:60}},
+  normal:{n:'보통',d:'기본 난이도. 첫 습격까지 160초',cnt:1,hp:1,dmg:1,first:160,gap:1,res:{wood:210,stone:50,iron:0,food:100,gold:30}},
+  hard:{n:'어려움',d:'더 많고 질긴 무리. 첫 습격까지 130초',cnt:1.25,hp:1.18,dmg:1.12,first:130,gap:0.9,res:{wood:160,stone:30,iron:0,food:70,gold:20}}
 };
 let diff='normal';try{const v=localStorage.getItem('ls-diff');if(DIFF[v])diff=v}catch(e){}
 const D=()=>DIFF[modeT==='campaign'?MIS[mis].diff:diff];
@@ -379,7 +383,7 @@ class Heap{
   pop(){const a=this.a,top=a[0],last=a.pop();if(a.length){a[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<a.length&&a[l][0]<a[m][0])m=l;if(r<a.length&&a[r][0]<a[m][0])m=r;if(m===k)break;[a[m],a[k]]=[a[k],a[m]];k=m}}return top}
 }
 
-let ore=new Uint8Array(1),map,occ,blds,bmap,soldiers,enemies,arrows,decals,sparks,res,pop,wave,waveT,spawnQ,warn,dist,dirty,flowT,nextId,time,growT,kills,state,keep;
+let ore=new Uint8Array(1),amt=new Uint8Array(1),peons=[],terrDirty=0,lastTerr=0,map,occ,blds,bmap,soldiers,enemies,arrows,decals,sparks,res,pop,wave,waveT,spawnQ,warn,dist,dirty,flowT,nextId,time,growT,kills,state,keep;
 let sel=[],selB=null,build=null,paused=false,speed=1,hover=null,terrain,miniT;
 const cam={x:0,y:0,z:1};
 let dpr=1,vw=0,vh=0;
@@ -432,7 +436,10 @@ function gen(){
   {const a=rnd()*6.28;oreAt(Math.round(kx+Math.cos(a)*14),Math.round(ky+Math.sin(a)*10))}
   for(let k=0;k<7;k++){const a=rnd()*6.28,d=20+rnd()*18,x=Math.round(kx+Math.cos(a)*d*1.3),y=Math.round(ky+Math.sin(a)*d*0.8);if(x>3&&y>3&&x<W-4&&y<H-4)oreAt(x,y)}
   for(let y=ky-4;y<=ky+4;y++)for(let x=kx-5;x<=kx+5;x++){map[y*W+x]=0;ore[y*W+x]=0}
+  initAmt();
 }
+const AMT={1:30,2:40},OAMT=24;
+function initAmt(){amt=new Uint8Array(N);for(let i=0;i<N;i++)amt[i]=ore[i]&&map[i]===2?OAMT:AMT[map[i]]||0}
 
 function reset(){
   seed=(Date.now()%100000)+7;
@@ -442,7 +449,7 @@ function reset(){
   res={...D().res};if(modeT==='campaign'&&MIS[mis].res)for(const k in MIS[mis].res)res[k]+=MIS[mis].res[k];pop=6;wave=0;waveT=D().first;nextId=0;time=0;growT=0;kills=0;alarmT=0;
   sel=[];selB=null;build=null;state='play';
   tech={wpn:0,arm:0,arw:0};cds={rain:0,bell:0,mil:0};spell=null;rallyMode=false;zones=[];stats=newStats();flags={};
-  groups=[[],[],[],[],[]];seenE.clear();wvS=null;lastScout='';lastSeason=0;starveT=0;fxN=[];corpses=[];debris=[];dusts=[];rubble=[];shake=0;wx='clear';heroS={has:false,lv:1,xp:0,rev:0,cd:0};evt=null;evtW=0;evtAt=0;achNew=[];evtUI();
+  groups=[[],[],[],[],[]];seenE.clear();wvS=null;lastScout='';peons=[];terrDirty=0;lastTerr=0;lastSeason=0;starveT=0;fxN=[];corpses=[];debris=[];dusts=[];rubble=[];shake=0;wx='clear';heroS={has:false,lv:1,xp:0,rev:0,cd:0};evt=null;evtW=0;evtAt=0;achNew=[];evtUI();
   keep=addB('keep',(W/2|0)-1,(H/2|0)-1);
   for(let i=0;i<3;i++){const x=(keep.x+0.5+i)*T,y=(keep.y+4)*T;soldiers.push({type:'spear',x,y,hx:x,hy:y,mode:'hold',hp:S.spear.hp,max:S.spear.hp,cool:0,a:Math.PI/2,flash:0})}
   warn=pickEdges(1);
@@ -459,11 +466,12 @@ function addB(type,x,y){
   blds.push(b);bmap.set(b.id,b);dirty=true;sDirty=true;
   return b;
 }
+const isRes=(k,kind)=>kind===5?ore[k]&&map[k]===2:kind===2?map[k]===2&&!ore[k]:map[k]===kind;
 function nearEff(x,y,w,h,kind){
   let n=0;const cx0=x+w/2,cy0=y+h/2;
   for(let j=Math.floor(cy0-5);j<=cy0+5;j++)for(let i=Math.floor(cx0-5);i<=cx0+5;i++)
-    if(i>=0&&j>=0&&i<W&&j<H&&(kind===5?ore[j*W+i]&&map[j*W+i]===2:map[j*W+i]===kind)&&Math.hypot(i+0.5-cx0,j+0.5-cy0)<=4.6)n++;
-  return Math.min(1,n/(kind===1?14:kind===5?9:10));
+    if(i>=0&&j>=0&&i<W&&j<H&&isRes(j*W+i,kind)&&Math.hypot(i+0.5-cx0,j+0.5-cy0)<=4.6)n++;
+  return Math.min(1,n/(kind===1?14:kind===5?9:kind===3?16:10));
 }
 function removeB(b,demol){
   if(!demol&&stats)stats.lostB++;
@@ -484,7 +492,7 @@ function canPlace(type,x,y){
   for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++){
     const tx=x+i,ty=y+j;
     if(tx<1||ty<1||tx>=W-1||ty>=H-1)return false;
-    const k=ty*W+tx;if(map[k]!==0||occ[k])return false;
+    const k=ty*W+tx;if(map[k]>=3||occ[k])return false;
   }
   return true;
 }
@@ -492,13 +500,26 @@ const afford=c=>Object.keys(c).every(k=>res[k]>=c[k]);
 const pay=c=>{for(const k in c)res[k]-=c[k]};
 const costTxt=c=>Object.keys(c).map(k=>c[k]+' '+RES.find(r=>r[0]===k)[1]).join(' · ')||'무료';
 
+function clearLand(x,y,w,h,quiet){
+  const got={wood:0,stone:0,iron:0};let ch=0;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(y+j)*W+x+i;if(map[k]===0)continue;
+    if(map[k]===1)got.wood+=amt[k]*0.5;else if(ore[k])got.iron+=amt[k]*0.5+0;else got.stone+=amt[k]*0.5;
+    map[k]=0;ore[k]=0;amt[k]=0;ch=1;
+    for(let n=0;n<5;n++)debris.push({x:(x+i+Math.random())*T,y:(y+j+Math.random())*T,z:6,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*40,vz:40+Math.random()*50,s:2+Math.random()*2,c:map[k]===1?'#3f6b2a':'#8a8178',life:1})}
+  if(!ch)return;
+  for(const k in got){got[k]=Math.round(got[k]);res[k]+=got[k]}
+  terrDirty=1;dirty=true;sDirty=true;effAll();
+  const t=Object.keys(got).filter(k=>got[k]).map(k=>RES.find(r=>r[0]===k)[1]+' +'+got[k]).join(', ');
+  if(t&&!quiet)toast('땅을 고르며 '+t+'을 얻었어요');
+}
+function effAll(){for(const b of blds){const d=B[b.type];if(d.near)b.eff=nearEff(b.x,b.y,b.w,b.h,d.near)}}
 function place(tx,ty,quiet){
   if(!build)return;
   const d=B[build];
   const x=tx-((d.w-1)>>1),y=ty-((d.h-1)>>1);
   if(!canPlace(build,x,y)){if(!quiet){toast('여기에는 지을 수 없어요');sfx('err')}return}
   if(!afford(d.cost)){if(!quiet){toast('자원이 부족해요 — '+lack(d.cost));sfx('err')}return}
-  pay(d.cost);{const nb=addB(build,x,y);nb.bt=0;nb.hp=Math.max(1,nb.max*0.1);evict(nb)}stats.built++;if(build==='wall')stats.walls++;sfx(build==='wall'||build==='tower'?'stone':'place');
+  pay(d.cost);clearLand(x,y,d.w,d.h,quiet);{const nb=addB(build,x,y);nb.bt=0;nb.hp=Math.max(1,nb.max*0.1);evict(nb)}stats.built++;if(build==='wall')stats.walls++;sfx(build==='wall'||build==='tower'?'stone':'place');
   if(build!=='wall'&&!keys.Shift){build=null;buildBar()}
 }
 
@@ -727,7 +748,7 @@ function setMusic(on){
 
 /* ---------- upgrades ---------- */
 const MAXLV=3;
-const UPD={gate:'내구도 증가',mine:'생산량 +50%',market:'교환 비율 +20%, 금 수입 +50%',house:'인구 한도 +5',farm:'생산량 +50%',lumber:'생산량 +50%',quarry:'생산량 +50%',wall:'내구도 크게 증가',tower:'공격력·사거리·연사 증가',barracks:'훈련 속도 +35%, 새 병사 체력 +20%',workshop:'제작 속도 +35%, 새 투석기 체력 +20%',smith:'연구 비용 20% 할인',keep:'내구도 +2000, 공격력·사거리 증가, 인구 +5'};
+const UPD={fishery:'생산량 +50%',mage:'피해·연사 증가',gate:'내구도 증가',mine:'생산량 +50%',market:'교환 비율 +20%, 금 수입 +50%',house:'인구 한도 +5',farm:'생산량 +50%',lumber:'생산량 +50%',quarry:'생산량 +50%',wall:'내구도 크게 증가',tower:'공격력·사거리·연사 증가',barracks:'훈련 속도 +35%, 새 병사 체력 +20%',workshop:'제작 속도 +35%, 새 투석기 체력 +20%',smith:'연구 비용 20% 할인',keep:'내구도 +2000, 공격력·사거리 증가, 인구 +5'};
 const lvF=(b,k)=>1+k*(b.lv-1);
 const rangeOf=b=>(B[b.type].range+(b.lv-1)*T)*WXF[wx].rng;
 function maxHp(type,lv){const h=B[type].hp;return type==='keep'?h+2000*(lv-1):type==='wall'?Math.round(h*[1,2,3.3][lv-1]):Math.round(h*(1+0.4*(lv-1)))}
@@ -1069,21 +1090,68 @@ function ovl(){
 /* ---------- update ---------- */
 function econ(dt){
   let free=pop;
+  const wb=blds.filter(b=>b.bt>=1&&B[b.type].work);for(const b of blds)b.work=0;
+  const pri=t=>t==='farm'||t==='fishery'?(res.food<40?0:2):t==='lumber'?(res.wood<40?0:1):3;
+  wb.sort((a,c)=>pri(a.type)-pri(c.type));
+  for(let round=0;round<4&&free>0;round++)for(const b of wb){if(free<=0)break;if(b.work<B[b.type].work){b.work++;free--}}
   for(const b of blds){
-    if(b.bt<1){b.work=0;continue}
-    const need=B[b.type].work||0;b.work=Math.min(need,free);free-=b.work;
-    if(b.type==='lumber')res.wood+=b.work*0.34*b.eff*lvF(b,0.5)*dt;
-    else if(b.type==='mine')res.iron+=b.work*0.15*b.eff*lvF(b,0.5)*dt;
-    else if(b.type==='quarry')res.stone+=b.work*0.24*b.eff*lvF(b,0.5)*dt;
+    if(b.bt<1)continue;
+    if(b.type==='fishery')res.food+=b.work*0.42*b.eff*lvF(b,0.5)*(SEASONS[seasonI()].farm*0.5+0.5)*dt;
     else if(b.type==='farm')res.food+=b.work*0.5*lvF(b,0.5)*(mapT==='snow'?0.7:1)*SEASONS[seasonI()].farm*dt;
     else if(b.type==='market')res.gold+=0.4*lvF(b,0.5)*dt;
   }
-  res.gold+=(0.25+pop*0.05)*dt;
+  res.gold+=(0.25+pop*0.05)*dt;res.wood+=0.25*dt;res.food+=0.15*dt;
+  peonTick(dt);
   {const fr=Math.max(0,free)*(blds.some(b=>b.bt<1)?0.5:1);res.wood+=fr*0.1*dt;res.food+=fr*0.05*dt}
   res.food=Math.max(0,res.food-(armyN()*0.03+pop*0.012)*SEASONS[seasonI()].eat*dt);
   if(res.food<=0.01){starveT+=dt;if(starveT>=15){starveT=0;if(pop>2){pop--;toast('식량이 바닥나 주민 한 명이 떠났어요! 농장을 늘리세요');sfx('err')}}}else starveT=0;
   growT+=dt;
-  if(growT>=5){growT=0;if(pop+armyN()<cap()&&res.food>=8){pop++;res.food-=8}}
+  if(pop+armyN()<cap()){if(res.food>=5&&growT>=4){growT=0;pop++;res.food-=5}else if(res.food<5&&growT>=12){growT=0;pop++}}else growT=0;
+}
+const GATH={lumber:{k:1,r:'wood',c:4,w:2.2,col:'#7a5530'},quarry:{k:2,r:'stone',c:3,w:2.8,col:'#a39f96'},mine:{k:5,r:'iron',c:2,w:3.2,col:'#b8703f'}};
+function findTile(b,kind){
+  const cx0=b.x+b.w/2,cy0=b.y+b.h/2;let best=-1,bd=1e9;
+  for(let j=Math.floor(cy0-10);j<=cy0+10;j++)for(let i=Math.floor(cx0-10);i<=cx0+10;i++){
+    if(i<1||j<1||i>=W-1||j>=H-1)continue;const k=j*W+i;if(!isRes(k,kind)||amt[k]<=0||occ[k])continue;
+    let cl=0;for(const p of peons)if(p.k===k)cl++;if(cl>=2)continue;
+    const d=Math.hypot(i+0.5-cx0,j+0.5-cy0)+cl*1.5;if(d<bd&&d<=10){bd=d;best=k}}
+  return best;
+}
+function peonTick(dt){
+  for(const b of blds){const g=GATH[b.type];if(!g)continue;b.pe=b.pe||[];
+    const want=b.bt>=1?b.work:0;
+    while(b.pe.length<want){const p={b,x:(b.x+b.w/2)*T,y:(b.y+b.h)*T,st:0,k:-1,t:0,c:0,a:0,ph:Math.random()*6};b.pe.push(p);peons.push(p)}
+    while(b.pe.length>want){const p=b.pe.pop();p.gone=1}}
+  for(const p of peons){
+    const b=p.b;if(!bmap.has(b.id)){p.gone=1;continue}const g=GATH[b.type];
+    const hx=(b.x+b.w/2)*T,hy=(b.y+b.h/2)*T;
+    if(p.st!==2&&p.st!==3&&enemies.length&&nearest(eh,p.x,p.y,70)){p.st=2;p.k=-1;p.fl=1}
+    if(p.st===3){p.t-=dt;if(p.t<=0)p.st=0;continue}
+    if(p.st===0){
+      if(p.k<0||!isRes(p.k,g.k)||amt[p.k]<=0){p.k=findTile(b,g.k);if(p.k<0){p.st=3;p.t=3;b.dry=1;continue}b.dry=0}
+      const tx=(p.k%W+0.5)*T,ty=((p.k/W|0)+0.5)*T,dx=hx-tx,dy=hy-ty,dl=Math.hypot(dx,dy)||1,gx=tx+dx/dl*T*0.62,gy=ty+dy/dl*T*0.62;
+      if(walkTo(p,gx,gy,dt)){p.st=1;p.t=g.w/lvF(b,0.25);p.a=Math.atan2(ty-p.y,tx-p.x)}
+    }else if(p.st===1){
+      p.t-=dt;if(Math.random()<dt*3)sparks.push({x:p.x+Math.cos(p.a)*9,y:p.y+Math.sin(p.a)*9-4,vx:(Math.random()-.5)*30,vy:-20-Math.random()*20,life:0.35,c:g.col});
+      if(p.t<=0){
+        if(p.k>=0&&isRes(p.k,g.k)&&amt[p.k]>0){const take=Math.min(g.c,amt[p.k]);amt[p.k]-=take;p.c=take;
+          if(amt[p.k]<=0)deplete(p.k)}
+        p.st=2;p.k=p.c?p.k:-1;
+      }
+    }else if(p.st===2){
+      if(walkTo(p,hx,hy+b.h*T*0.35,dt)||rectDist(b,p.x,p.y)<4){
+        if(p.c){const v=p.c*lvF(b,0.5)*(b.type==='lumber'&&wx==='rain'?0.9:1);res[g.r]+=v;if(stats)stats.gath=(stats.gath||0)+v;p.c=0}
+        p.st=p.fl&&enemies.length&&nearest(eh,p.x,p.y,110)?3:0;p.t=1.5;if(p.st===0)p.fl=0}
+    }
+  }
+  if(peons.some(p=>p.gone))peons=peons.filter(p=>!p.gone);
+  if(terrDirty&&time-lastTerr>1.2){terrDirty=0;lastTerr=time;renderTerrain();effAll()}
+}
+function walkTo(p,x,y,dt){const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy),sp=44*(wx==='snow'?0.85:1)*dt;p.a=Math.atan2(dy,dx);if(d<=sp){p.x=x;p.y=y;return true}p.x+=dx/d*sp;p.y+=dy/d*sp;return false}
+function deplete(k){
+  if(ore[k]&&map[k]===2){ore[k]=0;amt[k]=AMT[2];}else{map[k]=0;amt[k]=0;dirty=true;sDirty=true}
+  terrDirty=1;const x=(k%W+0.5)*T,y=((k/W|0)+0.5)*T;
+  for(let n=0;n<4;n++)dusts.push({x:x+(Math.random()-.5)*T,y:y+(Math.random()-.5)*T,r:6+Math.random()*6,t:-Math.random()*0.2,life:0.9});
 }
 const armyN=()=>soldiers.reduce((n,s)=>n+(s.type!=='militia'&&s.type!=='hero'),0)+blds.reduce((n,b)=>n+b.gar.length,0);
 const cap=()=>5+blds.reduce((s,b)=>s+((b.type==='house'||b.type==='keep')&&b.bt>=1?5*b.lv:0),0);
@@ -1278,7 +1346,7 @@ function updBuildings(dt){
       b.cool-=dt;
       if(b.cool<=0){
         const cxp=(b.x+b.w/2)*T,cyp=(b.y+b.h/2)*T,t=nearest(eh,cxp,cyp,rangeOf(b));
-        if(t){b.cool=d.rate/lvF(b,0.15);shoot(cxp,cyp-(b.type==='tower'?HT.tower-4:b===keep?40:8),t,d.dmg*lvF(b,0.45)*arwF(),'t')}
+        if(t){b.cool=d.rate/lvF(b,0.15);shoot(cxp,cyp-(b.type==='tower'?HT.tower-4:b.type==='mage'?HT.mage-6:b===keep?40:8),t,d.dmg*lvF(b,0.45)*(b.type==='mage'?1:arwF()),b.type==='mage'?'m':'t')}
       }
     }
     if(TRAIN[b.type]&&b.q.length){
@@ -1310,7 +1378,8 @@ function updArrows(dt){
     a.ang=Math.atan2(dy,dx);
     if(d<=s){
       a.done=true;if(!alive)continue;
-      if(a.kind!=='e')hurtE(t,a.dmg,'arrow',a.by&&a.by.hp>0?a.by:null);
+      if(a.kind==='m'){const x0=t.x,y0=t.y;query(eh,x0,y0,50,u=>{if(u.dead)return;const dd=Math.hypot(u.x-x0,u.y-y0);if(dd<=34+u.r)hurtE(u,a.dmg*(u===t?1:0.65))});for(let k=0;k<10;k++){const an=k/10*6.28;sparks.push({x:x0,y:y0,vx:Math.cos(an)*70,vy:Math.sin(an)*70,life:0.4,c:k%2?'#c9a0ff':'#7ad8ff'})}dusts.push({x:x0,y:y0,r:8,t:0,life:0.5,c:'#b28cff'});sfx('heal',x0,y0)}
+      else if(a.kind!=='e')hurtE(t,a.dmg,'arrow',a.by&&a.by.hp>0?a.by:null);
       else if(isB){t.hp-=a.dmg;t.hit=0.15;if(a.fire)t.burn=Math.max(t.burn||0,5);if(t.hp<=0)removeB(t)}
       else{t.hp-=a.dmg*armF()*(S[t.type]&&S[t.type].arm||1);t.flash=0.12}
     }else{a.x+=dx/d*s;a.y+=dy/d*s}
@@ -1458,7 +1527,7 @@ function merlons(px,gy,r,c,mid){
 }
 function flag(x,y,h,c){cx.strokeStyle='#3a2a1a';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y-h);cx.stroke();
   const wv=Math.sin(performance.now()/260+x)*2;poly([x,y-h,x+13,y-h+3+wv,x,y-h+8],c)}
-const HT={gate:24,mine:26,market:30,keep:66,house:34,farm:6,lumber:22,quarry:8,wall:21,tower:48,barracks:34,workshop:40,smith:46};
+const HT={fishery:22,mage:58,gate:24,mine:26,market:30,keep:66,house:34,farm:6,lumber:22,quarry:8,wall:21,tower:48,barracks:34,workshop:40,smith:46};
 function drawB(b){
   if(b.bt>=1)return drawB0(b);
   const x=b.x*T,y=b.y*T,w=b.w*T,h=b.h*T;
@@ -1484,6 +1553,19 @@ function drawB0(b){
     for(let i=0;i<3;i++)box(x+1+i*8,y+h-6,6,5,6,c,16,1);
     if(lv>=2)rect(x,y+h-3,w,2,shd(c,-.45));
     if(lv>=3)for(let i=0;i<3;i++)rect(x+3+i*8,y+h-14,2,6,'#2a2e36');
+  }else if(t==='fishery'){
+    rect(x+w-14,y+4,12,h-8,'#8a6a46');for(let k=0;k<5;k++)rect(x+w-14,y+6+k*8,12,1,'#5a3a22');
+    ell(x+w-6,y+h-8,7,3,'#3a6aa0');poly([x+w-12,y+h-10,x+w,y+h-10,x+w-3,y+h-6,x+w-9,y+h-6],'#7a4a2a');
+    gable(x+3,y+10,w-20,h-14,12,10,'#c7ab80','#5a7a8a');
+    rect(x+(w-20)/2,y+h-15,6,9,'#5a3a22');
+    for(let k=0;k<3;k++)rect(x+6+k*5,y+h-5,3,4,'#9aa4b2');
+  }else if(t==='mage'){
+    const c=['#6a6488','#5d5a8a','#4f4a8e'][lv-1],px=x+12,gy=y+19,hh=34+lv*4,r=9.5;
+    ell(px+hh*0.3,gy+hh*0.17,r+hh*0.25,r*0.6,'rgba(0,0,0,.24)');
+    cyl(px,gy,r,hh,c);rect(px-2,gy-hh*0.5,4,6,'#c9a0ff');
+    cone(px,gy-hh,r+2,18,'#3d2f6e');
+    const gl=0.6+0.4*Math.sin(performance.now()/260+b.x);
+    circ(px,gy-hh-21,4.5+gl,'rgba(180,140,255,'+(0.35*gl)+')');circ(px,gy-hh-21,3,'#d8c2ff');
   }else if(t==='house'){
     const roof=['#a8432e','#8a3a5a','#3d5a8a'][lv-1];
     gable(x+4,y+6,w-8,h-8,14,13,'#d8bf94',roof);
@@ -1589,6 +1671,18 @@ function drawB0(b){
 }
 function bAtW(p){let best=null;for(const b of blds){const x=b.x*T,y=b.y*T;if(p.x>=x&&p.x<x+b.w*T&&p.y>=y-HT[b.type]*0.85&&p.y<y+b.h*T&&(!best||b.y+b.h>best.y+best.h))best=b}return best}
 function legs(x,y,r,z,c){const ph=Math.sin(performance.now()/110+x*0.3)*1.2;rect(x-r*.5,y-z+r*.4,r*.38,z-r*.4+ph,c);rect(x+r*.12,y-z+r*.4,r*.38,z-r*.4-ph,c)}
+function drawP(p){
+  const g=GATH[p.b.type],t=performance.now()/1000,mv=p.st===0||p.st===2,bob=mv?Math.abs(Math.sin(t*9+p.ph))*1.5:0,x=p.x,y=p.y-bob;
+  cx.save();cx.translate(p.x,p.y);cx.scale(1.35,1.35);cx.translate(-p.x,-p.y);
+  ell(p.x,p.y+1,4.5,2,'rgba(0,0,0,.25)');
+  if(mv){const l=Math.sin(t*9+p.ph)*2;rect(x-2+l*.4,y-3,1.6,4,'#3a2a1a');rect(x+0.6-l*.4,y-3,1.6,4,'#3a2a1a')}
+  rect(x-3,y-9,6,7,p.b.type==='mine'?'#6a5a4a':p.b.type==='quarry'?'#8a7a6a':'#6b7a3a');
+  circ(x,y-11.5,2.6,'#e7c39a');rect(x-2.6,y-14,5.2,1.6,p.b.type==='lumber'?'#7a3a22':'#8a8a8a');
+  const ca=Math.cos(p.a),sa=Math.sin(p.a);
+  if(p.st===1){const sw=Math.sin(t*12+p.ph)*0.9;cx.save();cx.translate(x+ca*3,y-8);cx.rotate(p.a-1.2+sw);rect(0,-0.8,8,1.6,'#6b4422');rect(6,-2.5,2.5,4,p.b.type==='lumber'?'#cfd3d8':'#9aa4b2');cx.restore()}
+  if(p.c>0){if(p.b.type==='lumber'){rect(x-5,y-13,10,2.6,'#7a5530');rect(x-5,y-11,10,2.2,'#8a6440')}else{circ(x+3,y-12,2.8,g.col);circ(x+0.5,y-11.5,2.4,shd(g.col,-.2))}}
+  cx.restore();
+}
 function drawS(s){
   const d=S[s.type],r=s.type==='knight'?8:s.type==='hero'?9:6,ca=Math.cos(s.a),sa=Math.sin(s.a)*0.75;
   if(s.type==='catapult'){
@@ -1760,8 +1854,9 @@ function draw(){
   for(const b of blds)if(vis({x:(b.x+b.w/2)*T,y:(b.y+b.h/2)*T}))objs.push([(b.y+b.h)*T-2,0,b]);
   for(const e of enemies)if(vis(e))objs.push([e.y,1,e]);
   for(const s of soldiers)if(vis(s))objs.push([s.y,2,s]);
+  for(const p of peons)if(vis(p))objs.push([p.y,3,p]);
   objs.sort((a,b)=>a[0]-b[0]);
-  for(const o of objs)o[1]===0?drawB(o[2]):o[1]===1?drawE(o[2]):drawS(o[2]);
+  for(const o of objs)o[1]===0?drawB(o[2]):o[1]===1?drawE(o[2]):o[1]===2?drawS(o[2]):drawP(o[2]);
   if(build&&hover){
     const d=B[build],x=hover.tx-((d.w-1)>>1),y=hover.ty-((d.h-1)>>1),ok=canPlace(build,x,y)&&afford(d.cost);
     cx.fillStyle=ok?'rgba(127,176,105,.45)':'rgba(217,71,43,.45)';cx.fillRect(x*T,y*T,d.w*T,d.h*T);
@@ -1772,6 +1867,7 @@ function draw(){
   cx.lineWidth=1.5;
   for(const a of arrows){
     if(a.kind==='b'||a.kind==='eb'){const big=a.kind==='eb',hgt=Math.sin(Math.min(1,a.p)*Math.PI)*Math.hypot(a.tx-a.sx,a.ty-a.sy)*0.3;circ(a.x,a.y,big?7:4,'rgba(0,0,0,.3)');circ(a.x,a.y-hgt,big?9:5,big?'#6f6a62':'#8f8a80','#3a3630');continue}
+    if(a.kind==='m'){circ(a.x,a.y-6,6,'rgba(180,140,255,.35)');circ(a.x,a.y-6,3.2,'#e6d8ff');continue}
     cx.strokeStyle=a.kind==='t'?'#f2d35b':a.kind==='e'?'#ff6a4a':'#f2ead9';cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(a.x-Math.cos(a.ang||0)*8,a.y-Math.sin(a.ang||0)*8);cx.stroke()}
   for(const p of sparks){cx.globalAlpha=p.life;circ(p.x,p.y,2.5,p.c)}
   cx.globalAlpha=1;
@@ -1870,7 +1966,7 @@ function panel(){
       if(h!==lastPanel){lastPanel=h;$('panel').innerHTML=h;$('panel').style.display='block'}return}
     if(garCap(b))h+=`<p>주둔 병사 ${b.gar.length}/${garCap(b)}${b.gar.length?' · '+b.gar.map(s=>S[s.type].n).join(', '):''}</p><p style="font-size:12px">주둔한 병사는 안에서 화살을 쏘고 체력을 회복해요. 병사를 고르고 이 건물을 우클릭(터치는 탭)해도 들어가요.</p><div class="row"><button data-act="garIn">근처 병사 들여보내기</button><button data-act="garOut" class="${b.gar.length?'':'no'}">모두 내보내기</button></div>`;
     if(d.work)h+=`<p>일꾼 ${b.work}/${d.work}${b.work<d.work?' — 오두막을 더 지으세요':''}</p>`;
-    if(d.near)h+=`<p>주변 자원 효율 ${Math.round(b.eff*100)}%</p>`;
+    if(d.near)h+=`<p>주변 자원 효율 ${Math.round(b.eff*100)}%${b.dry?' — <b style="color:#ff8a6a">근처 자원이 바닥났어요. 자원 가까이에 새로 지으세요</b>':''}</p>`;
     if(TRAIN[b.type]){
       h+=`<p>훈련 대기 ${b.q.length}${b.q.length?' · '+S[b.q[0]].n+' 훈련 중':''}</p><div class="row">`+TRAIN[b.type].map(k=>`<button data-act="train" data-k="${k}" class="${afford(S[k].cost)&&idle()>0?'':'no'}">${S[k].n}<br><small>${costTxt(S[k].cost)}</small></button>`).join('')+'</div><div class="row"><button data-act="rally">'+(b.rally?'집결 지점 바꾸기':'집결 지점 지정')+'</button></div><p>'+(b.type==='workshop'?'투석기는 범위 피해를 주지만 가까운 적은 못 맞혀요.':'치유사는 다친 아군을 치료해요.')+' 유닛마다 일꾼 1명이 필요해요.</p>';
     }
@@ -2011,6 +2107,10 @@ function guideOpen(on){
   <li>아군 병사는 <b>성벽과 건물을 지나가지 못해요</b>(농장은 지나갈 수 있어요). 성벽에 <b>성문</b>(= 키)을 끼워 길을 내세요. 적에게 성문은 벽과 같아요.</li>
   <li>습격 30초 전부터 화면 가장자리의 <b>빨간 화살표</b>와 미니맵 깜빡임이 적이 올 방향을 알려줘요.</li>
   <li>새로운 적: <b>방패 고블린</b>(화살 피해 크게 줄임), <b>불화살 궁수</b>(건물에 불을 붙여요. 치유의 종으로 꺼요), <b>땅굴 고블린</b>(땅속으로 성벽을 지나 안쪽에서 튀어나와요).</li>
+  <li><b>일꾼</b>: 벌목소·채석장·철광산의 일꾼이 직접 걸어가 자원을 캐 와요. 다 캔 숲과 바위는 빈 땅이 되니, 멀어지면 자원 가까이에 새로 지으세요. 적이 다가오면 일꾼은 건물로 피해요.</li>
+  <li><b>땅 고르기</b>: 숲이나 바위 위에도 건물을 지을 수 있어요. 그 자리의 자원 절반을 바로 얻고 빈 땅이 돼요.</li>
+  <li><b>일꾼 배치</b>: 식량이 부족하면 농장·어부 오두막에, 나무가 부족하면 벌목소에 먼저 일꾼이 가요. 식량이 없어도 주민은 천천히(12초마다) 늘어나요.</li>
+  <li><b>어부 오두막</b>([ 키): 물가에서 식량을 모아요. <b>마법탑</b>(] 키): 맞은 자리 주변 적 모두에게 피해를 줘요.</li>
   <li><b>정찰</b>: 오른쪽 위에 다음 습격의 방향과 적 구성이 미리 보여요. 싸우는 동안에는 다음 습격까지의 시간이 느리게 흘러요.</li>
   <li><b>베테랑</b>: 적을 5·15·35마리 처치한 병사는 ★ 등급이 올라 공격력과 체력이 12%씩 늘어요. 아껴서 살려 두세요.</li>
   <li><b>병영</b>에서 병사를 훈련해요. 병사 한 명마다 일꾼 한 명이 필요해요.</li>
@@ -2035,7 +2135,7 @@ let sdb=null,uid=null,saved=null,saving=false,saveAgain=false;
 const LKEY='ls-save';
 const rd=v=>Math.round(v*10)/10;
 function snapshot(){
-  return{v:3,mis,at:Date.now(),wx,hero:{...heroS},evtW,mapT,diff,mode:modeT,tech:{...tech},cds:{...cds},stats,map:Array.from(map).join(''),ore:Array.from(ore).reduce((a,v,i)=>(v&&a.push(i),a),[]),res:{...res},pop,wave,waveT,time,growT,kills,
+  return{v:3,mis,at:Date.now(),wx,hero:{...heroS},evtW,mapT,diff,mode:modeT,tech:{...tech},cds:{...cds},stats,map:Array.from(map).join(''),ore:Array.from(ore).reduce((a,v,i)=>(v&&a.push(i),a),[]),amt:String.fromCharCode(...Array.from(amt,v=>48+Math.min(v,70))),res:{...res},pop,wave,waveT,time,growT,kills,
     warn:warn.map(w=>({e:w.e,p:w.p})),spawnQ:spawnQ.map(q=>({at:q.at,t:q.t,w:{e:q.w.e,p:q.w.p},m:q.m||1})),seen:[...seenE],
     blds:blds.map(b=>[b.type,b.x,b.y,Math.round(b.hp),b.lv,b.q.join(','),rd(b.qt),b.rally?[rd(b.rally.x),rd(b.rally.y)]:0,Math.round(b.bt*1000)/1000,b.gar.map(u=>[u.type,Math.round(u.hp),Math.round(u.max)])]),
     sol:soldiers.map(u=>[u.type,rd(u.x),rd(u.y),rd(u.hx),rd(u.hy),Math.round(u.hp),Math.round(u.max),u.life===undefined?-1:Math.round(u.life),u.kl||0,u.rk||0]),
@@ -2050,6 +2150,7 @@ function restore(g){
   starveT=0;tech={wpn:0,arm:0,arw:0,...(g.tech||{})};cds={rain:0,bell:0,mil:0,...(g.cds||{})};stats={...newStats(),...(g.stats||{})};spell=null;rallyMode=false;zones=[];flags={moved:1,spell:1};tutOn=false;
   map=Uint8Array.from(g.map,c=>+c);ore=new Uint8Array(N);
   if(g.ore)g.ore.forEach(i=>ore[i]=1);else for(let i=0;i<N;i++)if(map[i]===2&&((i*2654435761)>>>0)%9===0)for(const d of [0,1,-1,W,-W])if(map[i+d]===2)ore[i+d]=1;
+  if(g.amt&&g.amt.length===N){amt=new Uint8Array(N);for(let i=0;i<N;i++)amt[i]=g.amt.charCodeAt(i)-48}else initAmt();peons=[];terrDirty=0;lastTerr=0;
   occ=new Int32Array(N);dist=new Float64Array(N);blds=[];bmap=new Map();
   soldiers=[];enemies=[];arrows=[];decals=[];sparks=[];
   res={iron:0,...g.res};pop=g.pop;wave=g.wave;waveT=g.waveT;time=g.time;growT=g.growT;kills=g.kills;alarmT=0;nextId=0;
@@ -2409,6 +2510,18 @@ const R3=(()=>{
       for(const [u,v] of [[1.05,1.02],[1.5,1.02],[1.95,1.02],[1.05,1.88],[1.5,1.88],[1.95,1.88],[1.05,1.45],[1.95,1.45]])add(G.box,'#a7a9ae',u,1.95,v,.2,.18,.2);
       add(G.box,'#2a2624',1.5,1.15,1.98,.2,.3,.02);add(G.box,'#2a2624',1.2,.6,1.98,.12,.2,.02);add(G.box,'#2a2624',1.8,.6,1.98,.12,.2,.02);
       flagAt(1.5,1.95,1.45,1.0);
+    }else if(t==='fishery'){
+      add(G.box,'#8a6a46',1.72,.1,1,.5,.06,1.9);for(const v of [.15,.85,1.85])add(G.cyl,'#5a3a22',1.9,0,v,.04,.14,.04);
+      add(G.box,'#7a4a2a',1.72,.12,1.7,.22,.1,.5);
+      add(G.box,'#c7ab80',.75,0,.95,1.2,.6,1.1);add(G.prism,'#5a7a8a',.75,.6,.95,1.36,.5,1.26);
+      add(G.box,'#5a3a22',.75,0,1.51,.24,.4,.02);
+      for(let k=0;k<3;k++)add(G.box,'#9aa4b2',.3+k*.25,.25,1.75,.18,.04,.06);
+    }else if(t==='mage'){
+      const c=['#6a6488','#5d5a8a','#4f4a8e'][lv-1],h=1.75+lv*.18;
+      add(G.cyl,c,.5,0,.5,.34,h,.34);add(G.cyl,c,.5,h,.5,.42,.1,.42);
+      add(G.cone,'#3d2f6e',.5,h+.1,.5,.46,.7,.46);
+      add(G.box,'#c9a0ff',.5,h*.5,.5+.33,.08,.22,.05);
+      add(G.sph,'#d8c2ff',.5,h+.95,.5,.12,.12,.12);
     }else if(t==='house'){
       const roof=['#a8432e','#8a3a5a','#3d5a8a'][lv-1];
       add(G.box,'#d8bf94',1,0,1.05,1.5,.72,1.25);add(G.prism,roof,1,.72,1.05,1.72,.62,1.47);
@@ -2612,7 +2725,7 @@ const R3=(()=>{
   function pickB(sx,sy){v2.set(sx/vw*2-1,-(sy/vh)*2+1);rc.setFromCamera(v2,camera);const ms=[...bm.values()].map(e=>e.m);const h=rc.intersectObjects(ms,false)[0];return h?h.object.userData.b:null}
   function pickUnit(sx,sy,r=20){let best=null,bd=r*r;for(const s of soldiers){const p=proj(s.x,s.y,.4);if(!p)continue;const d=(p.x-sx)**2+(p.y-sy)**2;if(d<bd){bd=d;best=s}}return best}
 
-  const GLOW={keep:[[1.5,.45,2.9],[.35,1.25,2.82],[2.65,1.25,2.82],[1.5,1.3,2.03]],house:[[.55,.42,1.72],[1.45,.42,1.72]],barracks:[[1.5,.4,1.78]],workshop:[[1.1,.4,1.78]],smith:[[.6,.2,1.76]],market:[[.6,.82,.95],[1.4,.82,1.65]],lumber:[[.55,.35,1]],quarry:[[1.8,.75,1.8]],mine:[[.95,.5,1.62]]};
+  const GLOW={mage:[[.5,2.9,.5]],fishery:[[.75,.35,1.52]],keep:[[1.5,.45,2.9],[.35,1.25,2.82],[2.65,1.25,2.82],[1.5,1.3,2.03]],house:[[.55,.42,1.72],[1.45,.42,1.72]],barracks:[[1.5,.4,1.78]],workshop:[[1.1,.4,1.78]],smith:[[.6,.2,1.76]],market:[[.6,.82,.95],[1.4,.82,1.65]],lumber:[[.55,.35,1]],quarry:[[1.8,.75,1.8]],mine:[[.95,.5,1.62]]};
   function render(){
     frame++;placeCam();
     const now=performance.now()/1000;
@@ -2627,6 +2740,11 @@ const R3=(()=>{
     for(const p of pools)p.n=0;
     const ss=new Set(sel);
     for(const s of soldiers)soldier(s,now,ss.has(s));
+    for(const p of peons){const x=p.x/T,z=p.y/T,mv=p.st===0||p.st===2,bob=mv?Math.abs(Math.sin(now*9+p.ph))*.06:0,a=p.a,fx=Math.cos(a),fz=Math.sin(a),ty=p.b.type,lg=mv?Math.sin(now*9+p.ph)*.08:0;
+      P(CY,x+fz*.05+fx*lg,0,z-fx*.05+fz*lg,.04,.2,.04,0,'#3a2a1a');P(CY,x-fz*.05-fx*lg,0,z+fx*.05-fz*lg,.04,.2,.04,0,'#3a2a1a');
+      P(CY,x,.18+bob,z,.13,.3,.13,0,ty==='mine'?'#6a5a4a':ty==='quarry'?'#8a7a6a':'#6b7a3a');P(SP,x,.6+bob,z,.11,.11,.11,0,'#e7c39a');P(CY,x,.68+bob,z,.13,.05,.13,0,ty==='lumber'?'#7a3a22':'#8a8a8a');
+      if(p.st===1){const sw=Math.sin(now*12+p.ph)*.9;P(BX,x+fx*.2,.4,z+fz*.2,.045,.4,.045,-a,'#6b4422',0,sw);P(BX,x+fx*.28,.6+Math.cos(sw)*.12,z+fz*.28,.13,.08,.05,-a,ty==='lumber'?'#cfd3d8':'#9aa4b2')}
+      if(p.c>0){if(ty==='lumber')P(BX,x,.76+bob,z,.45,.1,.12,-a+1.57,'#7a5530');else P(SP,x,.82+bob,z,.13,.12,.13,0,GATH[ty].col)}}
     for(const e of enemies)if(!e.dead)enemy(e,now);
     for(const c of corpses){const k=c.t/0.6,r=c.r/T*1.3;P(SP,c.x/T,.06,c.y/T,r*(1+k*.5),.05*(1-k)+.01,r*.8,-c.a,shd(c.c,-.35))}
     for(const p of debris)P(BX,p.x/T,p.z/T*0.9+.05,p.y/T,p.s/T*1.4,p.s/T*1.4,p.s/T*1.4,p.x+p.life*4,p.c,p.life*3);
@@ -2635,6 +2753,7 @@ const R3=(()=>{
     for(const r of rubble){let sd=r.sd;const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280};for(let k=0;k<r.w*r.h*4;k++){const ss=.12+rn()*.16;P(BX,r.x+rn()*r.w,ss*.3,r.y+rn()*r.h,ss,ss*.6,ss,rn()*6,k%3?r.c:'#4f4c48',rn()*.5)}}
     if(night>0.15){for(const u of soldiers)P(RG,u.x/T,.04,u.y/T,u.type==='catapult'?.7:.45,1,u.type==='catapult'?.7:.45,0,'#7fc4ff');for(const e of enemies)if(!e.dead){const r=e.r/T*1.5+.1;P(RG,e.x/T,.04,e.y/T,r,1,r,0,'#ff5a3a')}}
     for(const a of arrows){
+      if(a.kind==='m'){P(GW,a.x/T,.9,a.y/T,.28,.28,.28,0,'#b48cff');P(SP,a.x/T,.9,a.y/T,.11,.11,.11,0,'#f0e6ff');continue}
       if(a.kind==='b'||a.kind==='eb'){const big=a.kind==='eb',h=Math.sin(Math.min(1,a.p)*Math.PI)*Math.hypot(a.tx-a.sx,a.ty-a.sy)*0.3/T;P(SP,a.x/T,.35+h,a.y/T,big?.32:.13,big?.3:.13,big?.32:.13,0,big?'#6f6a62':'#8f8a80');continue}
       const dx=a.tx-a.x,dy=a.ty-a.y,dist=Math.hypot(dx,dy);
       if(a.d0===undefined){a.d0=dist+1;a.h0=a.kind==='t'?1.9:0.5}
@@ -2733,7 +2852,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.game={setMap:m=>{forceMap=m},peekAt:(t,x,y)=>{const d=E[t];enemies.push({t,x,y,hp:d.hp,max:d.hp,cool:1,a:0,r:d.r,flash:0,bur:d.dig?1:0})},killAll:()=>{for(const e of enemies)hurtE(e,1e9);spawnQ.length=0},get enemies(){return enemies},get mis(){return mis},get groups(){return groups},menuOpen,guideOpen,showTitle,garNear,ungar,formLine,demolish,get menuOn(){return menuOn},get blds(){return blds},get sel(){return sel},set sel(v){sel=v},get soldiers(){return soldiers},get keep(){return keep},get time(){return time},set time(v){time=v},seasonI,armyN,summonHero,whirl,trade,chooseEvt,openEvt,get evt(){return evt},get heroS(){return heroS},get ach(){return ach},setWx:v=>{wx=v},get night(){return night},flowT:()=>{const a=performance.now();flow();const b=performance.now();eh=hash(enemies);const c=performance.now();econ(0.016);return [b-a,c-b,performance.now()-c]},dbg:()=>({arrows:arrows.length,decals:decals.length,sparks:sparks.length,nanE:enemies.filter(e=>!(e.x>=0)).length,spawnQ:spawnQ.length}),get state(){return{wave,enemies:enemies.length,soldiers:soldiers.length,res,pop,state,blds:blds.length}},update,startWave,place:(t,x,y)=>{build=t;place(x,y)},train:k=>{const b=blds.find(b=>TRAIN[b.type]&&TRAIN[b.type].includes(k));if(b){pay(S[k].cost);pop--;b.q.push(k)}},rally:(x,y)=>{for(const b of blds)if(TRAIN[b.type])b.rally={x,y}},start:()=>$('go').click(),cast:(k,x,y)=>castSpell(k,x!==undefined?{x,y}:null),research,get tech(){return tech},get stats(){return stats},get cds(){return cds},keepXY:()=>({x:(keep.x+1.5)*T,y:(keep.y+1.5)*T}),setMode:m=>{modeT=m},get tut(){return{on:tutOn,step:tutStep}},peek:(t,dx=0)=>{const d=E[t];enemies.push({t,x:(keep.x+1.5)*T+dx,y:(keep.y+6)*T,hp:d.hp,max:d.hp,cool:9,a:Math.PI/2,r:d.r,flash:0})},upAll:t=>{for(const b of blds.slice())if(b.type===t)doUp(b,true)},auto:t=>{const d=B[t];for(let r=3;r<30;r++)for(let k=0;k<40;k++){const a=Math.random()*7,x=Math.round(keep.x+1+Math.cos(a)*r),y=Math.round(keep.y+1+Math.sin(a)*r);if(canPlace(t,x,y)&&(!d.near||nearEff(x,y,d.w,d.h,d.near)>0.6)){build=t;place(x+((d.w-1)>>1),y+((d.h-1)>>1));return true}}return false}};
+window.game={setMap:m=>{forceMap=m},centerOn,get peons(){return peons},get amt(){return amt},peekAt:(t,x,y)=>{const d=E[t];enemies.push({t,x,y,hp:d.hp,max:d.hp,cool:1,a:0,r:d.r,flash:0,bur:d.dig?1:0})},killAll:()=>{for(const e of enemies)hurtE(e,1e9);spawnQ.length=0},get enemies(){return enemies},get mis(){return mis},get groups(){return groups},menuOpen,guideOpen,showTitle,garNear,ungar,formLine,demolish,get menuOn(){return menuOn},get blds(){return blds},get sel(){return sel},set sel(v){sel=v},get soldiers(){return soldiers},get keep(){return keep},get time(){return time},set time(v){time=v},seasonI,armyN,summonHero,whirl,trade,chooseEvt,openEvt,get evt(){return evt},get heroS(){return heroS},get ach(){return ach},setWx:v=>{wx=v},get night(){return night},flowT:()=>{const a=performance.now();flow();const b=performance.now();eh=hash(enemies);const c=performance.now();econ(0.016);return [b-a,c-b,performance.now()-c]},dbg:()=>({arrows:arrows.length,decals:decals.length,sparks:sparks.length,nanE:enemies.filter(e=>!(e.x>=0)).length,spawnQ:spawnQ.length}),get state(){return{wave,enemies:enemies.length,soldiers:soldiers.length,res,pop,state,blds:blds.length}},update,startWave,place:(t,x,y)=>{build=t;place(x,y)},train:k=>{const b=blds.find(b=>TRAIN[b.type]&&TRAIN[b.type].includes(k));if(b){pay(S[k].cost);pop--;b.q.push(k)}},rally:(x,y)=>{for(const b of blds)if(TRAIN[b.type])b.rally={x,y}},start:()=>$('go').click(),cast:(k,x,y)=>castSpell(k,x!==undefined?{x,y}:null),research,get tech(){return tech},get stats(){return stats},get cds(){return cds},keepXY:()=>({x:(keep.x+1.5)*T,y:(keep.y+1.5)*T}),setMode:m=>{modeT=m},get tut(){return{on:tutOn,step:tutStep}},peek:(t,dx=0)=>{const d=E[t];enemies.push({t,x:(keep.x+1.5)*T+dx,y:(keep.y+6)*T,hp:d.hp,max:d.hp,cool:9,a:Math.PI/2,r:d.r,flash:0})},upAll:t=>{for(const b of blds.slice())if(b.type===t)doUp(b,true)},auto:t=>{const d=B[t];for(let r=3;r<30;r++)for(let k=0;k<40;k++){const a=Math.random()*7,x=Math.round(keep.x+1+Math.cos(a)*r),y=Math.round(keep.y+1+Math.sin(a)*r);if(canPlace(t,x,y)&&(!d.near||nearEff(x,y,d.w,d.h,d.near)>0.6)){build=t;place(x+((d.w-1)>>1),y+((d.h-1)>>1));return true}}return false}};
 }
 </script>
 </body>
