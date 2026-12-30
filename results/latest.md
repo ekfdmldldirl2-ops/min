@@ -1,63 +1,59 @@
-# 미국 대형주 기술적 스크리닝 (2026-12-29)
+# 미국 대형주 기술적 스크리닝 (2026-12-30)
 
 - 대상: 시가총액 상위 50개
 - 조건: RSI 30~35 / OBV > 20일 평균 / 구름대 최다밀집구간 하단 2% 이내 / 매물대(POC·Value Area 하단) 2% 이내
 
-## 관심 종목 (조건 2개 이상 충족)
-
-- **WFC** (Wells Fargo & Company): OBV>평균, 매물대 지지 — 현재가 79.61
-- **GOOG** (Alphabet Inc.): OBV>평균, 매물대 지지 — 현재가 285.76
-- **ORCL** (Oracle Corporation): OBV>평균, 매물대 지지 — 현재가 117.71
+## 관심 종목: 없음 (조건 2개 이상 충족한 종목 없음)
 
 | # | 티커 | 종목명 | 현재가 | MA25 | MA112 | MA224 | MA448 | RSI | OBV>평균 | 구름대 목표가(이격) | 매물대 POC(이격) | 매칭 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | WFC | Wells Fargo & Company | 79.61 | 78.91 | 83.72 | 82.74 | 81.85 | 51.4 | ✅ | 81.28 (-2.1%) | 81.04 (+1.0%) | 2/4 |
-| 2 | GOOG | Alphabet Inc. | 285.76 | 278.23 | 318.13 | 328.83 | 279.63 | 53.1 | ✅ | 338.00 (-15.5%) | 339.44 (+0.1%) | 2/4 |
-| 3 | ORCL | Oracle Corporation | 117.71 | 108.29 | 130.64 | 148.33 | 179.86 | 55.2 | ✅ | 129.75 (-9.3%) | 145.59 (+1.5%) | 2/4 |
-| 4 | HD | Home Depot, Inc. (The) | 331.55 | 343.89 | 327.58 | 333.01 | 353.07 | 42.2 | ✅ | 291.73 (+13.7%) | 347.93 (+9.0%) | 1/4 |
-| 5 | AMAT | Applied Materials, Inc. | 303.99 | 316.41 | 427.26 | 433.20 | 318.75 | 43.8 | ✅ | 472.52 (-35.7%) | 334.56 (+4.0%) | 1/4 |
-| 6 | JNJ | Johnson & Johnson | 259.13 | 263.16 | 265.50 | 252.12 | 215.43 | 45.1 | ✅ | 251.99 (+2.8%) | 269.03 (+11.6%) | 1/4 |
-| 7 | MS | Morgan Stanley | 167.95 | 167.83 | 193.14 | 191.60 | 170.24 | 46.0 | ✅ | 188.19 (-10.8%) | 181.60 (+8.5%) | 1/4 |
-| 8 | NVDA | NVIDIA Corporation | 141.85 | 139.55 | 195.50 | 196.57 | 179.70 | 47.4 | ✅ | 200.40 (-29.2%) | 185.50 (+23.5%) | 1/4 |
-| 9 | GS | Goldman Sachs Group, Inc. (The) | 817.37 | 811.87 | 929.85 | 938.92 | 834.91 | 47.5 | ✅ | 950.12 (-14.0%) | 928.45 (+4.8%) | 1/4 |
-| 10 | MSFT | Microsoft Corporation | 463.73 | 462.38 | 491.63 | 445.54 | 460.41 | 48.4 | ✅ | 433.49 (+7.0%) | 399.06 (+28.9%) | 1/4 |
-| 11 | JPM | JP Morgan Chase & Co. | 311.42 | 310.65 | 337.94 | 323.64 | 306.08 | 48.5 | ✅ | 330.88 (-5.9%) | 310.78 (+9.9%) | 1/4 |
-| 12 | BAC | Bank of America Corporation | 47.23 | 46.90 | 54.82 | 53.88 | 51.12 | 49.4 | ✅ | 50.40 (-6.3%) | 53.04 (+2.1%) | 1/4 |
-| 13 | COST | Costco Wholesale Corporation | 1,053.08 | 1,066.21 | 988.48 | 988.18 | 969.30 | 49.9 | ✅ | 937.98 (+12.3%) | 998.25 (+15.3%) | 1/4 |
-| 14 | AAPL | Apple Inc. | 343.76 | 344.53 | 334.19 | 307.67 | 271.24 | 51.0 | ✅ | 281.45 (+22.1%) | 259.56 (+39.5%) | 1/4 |
-| 15 | WMT | Walmart Inc. | 124.33 | 125.60 | 116.12 | 119.69 | 110.86 | 51.1 | ✅ | 111.92 (+11.1%) | 119.07 (+9.3%) | 1/4 |
-| 16 | TSLA | Tesla, Inc. | 385.83 | 383.68 | 366.08 | 382.05 | 374.54 | 51.5 | ✅ | 337.12 (+14.4%) | 395.63 (+8.7%) | 1/4 |
-| 17 | KO | Coca-Cola Company (The) | 94.86 | 94.96 | 91.03 | 85.06 | 77.60 | 52.1 | ✅ | 85.61 (+10.8%) | 78.51 (+29.8%) | 1/4 |
-| 18 | LIN | Linde plc | 510.27 | 511.58 | 496.07 | 499.42 | 475.92 | 52.1 | ✅ | 472.22 (+8.1%) | 493.02 (+7.3%) | 1/4 |
-| 19 | AMD | Advanced Micro Devices, Inc. | 484.13 | 450.32 | 508.89 | 432.10 | 300.95 | 52.5 | ✅ | 369.65 (+31.0%) | 205.86 (+157.2%) | 1/4 |
-| 20 | ASML | ASML Holding N.V. - New York Re | 1,402.11 | 1,334.92 | 1,598.10 | 1,573.25 | 1,234.55 | 52.7 | ✅ | 1,682.39 (-16.7%) | 1,401.42 (+10.2%) | 1/4 |
-| 21 | CAT | Caterpillar, Inc. | 586.31 | 562.40 | 722.82 | 778.40 | 617.65 | 52.9 | ✅ | 815.30 (-28.1%) | 811.99 (+27.8%) | 1/4 |
-| 22 | GOOGL | Alphabet Inc. | 290.16 | 281.77 | 320.94 | 331.13 | 280.28 | 53.7 | — | 340.36 (-14.7%) | 343.16 (+1.7%) | 1/4 |
-| 23 | XOM | ExxonMobil Holdings Corporation | 161.40 | 158.00 | 163.46 | 156.96 | 135.41 | 54.1 | ✅ | 152.82 (+5.6%) | 150.75 (+11.6%) | 1/4 |
-| 24 | TXN | Texas Instruments Incorporated | 295.19 | 281.82 | 280.42 | 268.11 | 225.72 | 54.5 | ✅ | 258.23 (+14.3%) | 283.85 (+22.1%) | 1/4 |
-| 25 | AMGN | Amgen Inc. | 474.83 | 471.37 | 432.56 | 392.99 | 347.54 | 54.5 | ✅ | 390.54 (+21.6%) | 350.14 (+49.2%) | 1/4 |
-| 26 | CVX | Chevron Corporation | 213.21 | 207.22 | 208.34 | 197.75 | 174.91 | 57.6 | ✅ | 192.47 (+10.8%) | 185.47 (+18.4%) | 1/4 |
-| 27 | ABBV | AbbVie Inc. | 293.21 | 289.12 | 273.19 | 247.46 | 227.57 | 57.6 | ✅ | 226.20 (+29.6%) | 220.21 (+51.5%) | 1/4 |
-| 28 | PG | Procter & Gamble Company (The) | 175.35 | 173.70 | 156.67 | 152.79 | 153.97 | 59.0 | ✅ | 157.72 (+11.2%) | 144.22 (+25.6%) | 1/4 |
-| 29 | NFLX | Netflix, Inc. | 64.60 | 60.63 | 69.00 | 77.89 | 94.20 | 59.8 | ✅ | 77.53 (-16.7%) | 71.62 (+9.8%) | 1/4 |
-| 30 | TMO | Thermo Fisher Scientific Inc | 727.25 | 697.10 | 654.35 | 573.32 | 535.77 | 61.0 | ✅ | 589.34 (+23.4%) | 468.39 (+67.1%) | 1/4 |
-| 31 | RTX | RTX Corporation | 210.25 | 202.23 | 201.34 | 195.99 | 176.89 | 62.8 | ✅ | 186.46 (+12.8%) | 198.13 (+14.6%) | 1/4 |
-| 32 | MA | Mastercard Incorporated | 682.01 | 661.22 | 606.65 | 557.00 | 558.43 | 62.8 | ✅ | 542.82 (+25.6%) | 494.97 (+41.8%) | 1/4 |
-| 33 | GE | GE Aerospace | 359.23 | 335.97 | 331.86 | 325.61 | 296.53 | 62.9 | ✅ | 308.82 (+16.3%) | 315.38 (+27.9%) | 1/4 |
-| 34 | IBM | International Business Machines | 281.79 | 265.04 | 241.30 | 247.30 | 261.04 | 63.0 | ✅ | 233.50 (+20.7%) | 234.17 (+32.6%) | 1/4 |
-| 35 | AMZN | Amazon.com, Inc. | 274.04 | 258.67 | 256.86 | 246.65 | 232.90 | 63.5 | ✅ | 238.85 (+14.7%) | 249.58 (+19.0%) | 1/4 |
-| 36 | BRK-B | Berkshire Hathaway Inc. New | 589.19 | 574.01 | 534.48 | 510.24 | 503.74 | 65.0 | ✅ | 546.44 (+7.8%) | 502.22 (+25.2%) | 1/4 |
-| 37 | META | Meta Platforms, Inc. | 729.11 | 661.16 | 644.53 | 632.53 | 652.02 | 65.6 | ✅ | 658.55 (+10.7%) | 627.33 (+27.4%) | 1/4 |
-| 38 | V | Visa Inc. | 447.08 | 428.96 | 393.27 | 357.83 | 350.84 | 66.2 | ✅ | 399.49 (+11.9%) | 326.77 (+50.1%) | 1/4 |
-| 39 | DIS | Walt Disney Company (The) | 135.30 | 129.63 | 112.31 | 106.86 | 108.56 | 66.8 | ✅ | 111.94 (+20.9%) | 103.86 (+41.6%) | 1/4 |
-| 40 | PLTR | Palantir Technologies Inc. | 206.82 | 182.99 | 175.96 | 157.25 | 154.74 | 67.2 | ✅ | 156.33 (+32.3%) | 134.34 (+69.0%) | 1/4 |
-| 41 | AVGO | Broadcom Inc. | 404.12 | 345.67 | 357.51 | 365.63 | 329.79 | 67.7 | ✅ | 389.39 (+3.8%) | 345.81 (+30.1%) | 1/4 |
-| 42 | PANW | Palo Alto Networks, Inc. | 500.11 | 437.22 | 377.76 | 298.50 | 244.91 | 71.8 | ✅ | 273.99 (+82.5%) | 162.53 (+258.3%) | 1/4 |
-| 43 | VZ | Verizon Communications Inc. | 51.33 | 48.46 | 47.23 | 47.31 | 44.81 | 73.2 | ✅ | 46.21 (+11.1%) | 46.97 (+15.3%) | 1/4 |
-| 44 | CSCO | Cisco Systems, Inc. | 132.20 | 113.87 | 110.56 | 103.99 | 86.30 | 74.1 | ✅ | 105.62 (+25.2%) | 78.15 (+81.6%) | 1/4 |
-| 45 | LRCX | Lam Research Corporation | 185.93 | 190.19 | 264.55 | 273.40 | 198.45 | 45.3 | — | 298.65 (-37.7%) | 234.35 (+4.8%) | 0/4 |
-| 46 | MRK | Merck & Company, Inc. | 138.22 | 139.34 | 142.04 | 130.33 | 109.28 | 46.5 | — | 134.24 (+3.0%) | 120.83 (+30.7%) | 0/4 |
-| 47 | TSM | Taiwan Semiconductor Manufactur | 348.03 | 347.53 | 404.69 | 397.69 | 322.92 | 47.2 | — | 381.98 (-8.9%) | 418.98 (+2.1%) | 0/4 |
-| 48 | LLY | Eli Lilly and Company | 1,346.24 | 1,369.97 | 1,260.93 | 1,145.01 | 998.25 | 47.2 | — | 1,049.98 (+28.2%) | 1,139.45 (+47.5%) | 0/4 |
-| 49 | MU | Micron Technology, Inc. | 746.26 | 726.44 | 878.57 | 768.19 | 470.19 | 48.4 | — | 845.45 (-11.7%) | 412.77 (+168.0%) | 0/4 |
-| 50 | UNH | UnitedHealth Group Incorporated | 355.21 | 349.23 | 385.60 | 366.51 | 356.55 | 49.6 | — | 343.76 (+3.3%) | 284.25 (+33.4%) | 0/4 |
+| 1 | HD | Home Depot, Inc. (The) | nan | N/A | N/A | N/A | N/A | 42.2 | ✅ | 291.73 (+nan%) | 329.86 (+nan%) | 1/4 |
+| 2 | AMAT | Applied Materials, Inc. | nan | N/A | N/A | N/A | N/A | 43.8 | ✅ | 472.52 (+nan%) | 334.56 (+nan%) | 1/4 |
+| 3 | JNJ | Johnson & Johnson | nan | N/A | N/A | N/A | N/A | 45.1 | ✅ | 251.99 (+nan%) | 269.03 (+nan%) | 1/4 |
+| 4 | MS | Morgan Stanley | nan | N/A | N/A | N/A | N/A | 46.0 | ✅ | 188.19 (+nan%) | 181.60 (+nan%) | 1/4 |
+| 5 | NVDA | NVIDIA Corporation | nan | N/A | N/A | N/A | N/A | 47.4 | ✅ | 173.38 (+nan%) | 185.50 (+nan%) | 1/4 |
+| 6 | GS | Goldman Sachs Group, Inc. (The) | nan | N/A | N/A | N/A | N/A | 47.5 | ✅ | 950.12 (+nan%) | 928.45 (+nan%) | 1/4 |
+| 7 | MSFT | Microsoft Corporation | nan | N/A | N/A | N/A | N/A | 48.4 | ✅ | 433.49 (+nan%) | 399.06 (+nan%) | 1/4 |
+| 8 | JPM | JP Morgan Chase & Co. | nan | N/A | N/A | N/A | N/A | 48.5 | ✅ | 330.88 (+nan%) | 310.78 (+nan%) | 1/4 |
+| 9 | BAC | Bank of America Corporation | nan | N/A | N/A | N/A | N/A | 49.4 | ✅ | 50.40 (+nan%) | 53.04 (+nan%) | 1/4 |
+| 10 | COST | Costco Wholesale Corporation | nan | N/A | N/A | N/A | N/A | 49.9 | ✅ | 1,003.39 (+nan%) | 998.25 (+nan%) | 1/4 |
+| 11 | AAPL | Apple Inc. | nan | N/A | N/A | N/A | N/A | 51.0 | ✅ | 281.45 (+nan%) | 259.56 (+nan%) | 1/4 |
+| 12 | WMT | Walmart Inc. | nan | N/A | N/A | N/A | N/A | 51.1 | ✅ | 111.92 (+nan%) | 119.07 (+nan%) | 1/4 |
+| 13 | WFC | Wells Fargo & Company | nan | N/A | N/A | N/A | N/A | 51.4 | ✅ | 81.28 (+nan%) | 81.04 (+nan%) | 1/4 |
+| 14 | TSLA | Tesla, Inc. | nan | N/A | N/A | N/A | N/A | 51.5 | ✅ | 337.12 (+nan%) | 394.14 (+nan%) | 1/4 |
+| 15 | KO | Coca-Cola Company (The) | nan | N/A | N/A | N/A | N/A | 52.1 | ✅ | 85.61 (+nan%) | 78.51 (+nan%) | 1/4 |
+| 16 | LIN | Linde plc | nan | N/A | N/A | N/A | N/A | 52.1 | ✅ | 472.22 (+nan%) | 493.02 (+nan%) | 1/4 |
+| 17 | AMD | Advanced Micro Devices, Inc. | nan | N/A | N/A | N/A | N/A | 52.5 | ✅ | 369.65 (+nan%) | 205.86 (+nan%) | 1/4 |
+| 18 | ASML | ASML Holding N.V. - New York Re | nan | N/A | N/A | N/A | N/A | 52.7 | ✅ | 1,682.39 (+nan%) | 1,401.42 (+nan%) | 1/4 |
+| 19 | CAT | Caterpillar, Inc. | nan | N/A | N/A | N/A | N/A | 52.9 | ✅ | 815.30 (+nan%) | 811.99 (+nan%) | 1/4 |
+| 20 | GOOG | Alphabet Inc. | nan | N/A | N/A | N/A | N/A | 53.1 | ✅ | 338.00 (+nan%) | 339.44 (+nan%) | 1/4 |
+| 21 | XOM | ExxonMobil Holdings Corporation | nan | N/A | N/A | N/A | N/A | 54.1 | ✅ | 152.82 (+nan%) | 150.75 (+nan%) | 1/4 |
+| 22 | TXN | Texas Instruments Incorporated | nan | N/A | N/A | N/A | N/A | 54.5 | ✅ | 258.23 (+nan%) | 283.85 (+nan%) | 1/4 |
+| 23 | AMGN | Amgen Inc. | nan | N/A | N/A | N/A | N/A | 54.5 | ✅ | 390.54 (+nan%) | 350.14 (+nan%) | 1/4 |
+| 24 | ORCL | Oracle Corporation | nan | N/A | N/A | N/A | N/A | 55.2 | ✅ | 129.75 (+nan%) | 145.59 (+nan%) | 1/4 |
+| 25 | CVX | Chevron Corporation | nan | N/A | N/A | N/A | N/A | 57.6 | ✅ | 192.47 (+nan%) | 185.73 (+nan%) | 1/4 |
+| 26 | ABBV | AbbVie Inc. | nan | N/A | N/A | N/A | N/A | 57.6 | ✅ | 226.20 (+nan%) | 220.21 (+nan%) | 1/4 |
+| 27 | PG | Procter & Gamble Company (The) | nan | N/A | N/A | N/A | N/A | 59.0 | ✅ | 157.72 (+nan%) | 144.22 (+nan%) | 1/4 |
+| 28 | NFLX | Netflix, Inc. | nan | N/A | N/A | N/A | N/A | 59.8 | ✅ | 77.53 (+nan%) | 71.62 (+nan%) | 1/4 |
+| 29 | TMO | Thermo Fisher Scientific Inc | nan | N/A | N/A | N/A | N/A | 61.0 | ✅ | 589.34 (+nan%) | 468.42 (+nan%) | 1/4 |
+| 30 | RTX | RTX Corporation | nan | N/A | N/A | N/A | N/A | 62.8 | ✅ | 186.46 (+nan%) | 198.13 (+nan%) | 1/4 |
+| 31 | MA | Mastercard Incorporated | nan | N/A | N/A | N/A | N/A | 62.8 | ✅ | 542.82 (+nan%) | 494.97 (+nan%) | 1/4 |
+| 32 | GE | GE Aerospace | nan | N/A | N/A | N/A | N/A | 62.9 | ✅ | 308.82 (+nan%) | 315.38 (+nan%) | 1/4 |
+| 33 | IBM | International Business Machines | nan | N/A | N/A | N/A | N/A | 63.0 | ✅ | 233.50 (+nan%) | 234.17 (+nan%) | 1/4 |
+| 34 | AMZN | Amazon.com, Inc. | nan | N/A | N/A | N/A | N/A | 63.5 | ✅ | 238.85 (+nan%) | 249.58 (+nan%) | 1/4 |
+| 35 | BRK-B | Berkshire Hathaway Inc. New | nan | N/A | N/A | N/A | N/A | 65.0 | ✅ | 546.44 (+nan%) | 502.22 (+nan%) | 1/4 |
+| 36 | META | Meta Platforms, Inc. | nan | N/A | N/A | N/A | N/A | 65.6 | ✅ | 658.55 (+nan%) | 627.33 (+nan%) | 1/4 |
+| 37 | V | Visa Inc. | nan | N/A | N/A | N/A | N/A | 66.2 | ✅ | 399.49 (+nan%) | 326.77 (+nan%) | 1/4 |
+| 38 | DIS | Walt Disney Company (The) | nan | N/A | N/A | N/A | N/A | 66.8 | ✅ | 112.26 (+nan%) | 103.86 (+nan%) | 1/4 |
+| 39 | PLTR | Palantir Technologies Inc. | nan | N/A | N/A | N/A | N/A | 67.2 | ✅ | 156.33 (+nan%) | 134.34 (+nan%) | 1/4 |
+| 40 | AVGO | Broadcom Inc. | nan | N/A | N/A | N/A | N/A | 67.7 | ✅ | 389.39 (+nan%) | 345.81 (+nan%) | 1/4 |
+| 41 | PANW | Palo Alto Networks, Inc. | nan | N/A | N/A | N/A | N/A | 71.8 | ✅ | 273.99 (+nan%) | 162.95 (+nan%) | 1/4 |
+| 42 | VZ | Verizon Communications Inc. | nan | N/A | N/A | N/A | N/A | 73.2 | ✅ | 46.21 (+nan%) | 46.97 (+nan%) | 1/4 |
+| 43 | CSCO | Cisco Systems, Inc. | nan | N/A | N/A | N/A | N/A | 74.1 | ✅ | 105.62 (+nan%) | 78.27 (+nan%) | 1/4 |
+| 44 | LRCX | Lam Research Corporation | nan | N/A | N/A | N/A | N/A | 45.3 | — | 298.65 (+nan%) | 234.35 (+nan%) | 0/4 |
+| 45 | MRK | Merck & Company, Inc. | nan | N/A | N/A | N/A | N/A | 46.5 | — | 134.24 (+nan%) | 120.83 (+nan%) | 0/4 |
+| 46 | TSM | Taiwan Semiconductor Manufactur | nan | N/A | N/A | N/A | N/A | 47.2 | — | 381.98 (+nan%) | 419.02 (+nan%) | 0/4 |
+| 47 | LLY | Eli Lilly and Company | nan | N/A | N/A | N/A | N/A | 47.2 | — | 1,049.98 (+nan%) | 1,139.45 (+nan%) | 0/4 |
+| 48 | MU | Micron Technology, Inc. | nan | N/A | N/A | N/A | N/A | 48.4 | — | 845.45 (+nan%) | 412.77 (+nan%) | 0/4 |
+| 49 | UNH | UnitedHealth Group Incorporated | nan | N/A | N/A | N/A | N/A | 49.6 | — | 343.76 (+nan%) | 284.25 (+nan%) | 0/4 |
+| 50 | GOOGL | Alphabet Inc. | nan | N/A | N/A | N/A | N/A | 53.7 | — | 340.36 (+nan%) | 343.16 (+nan%) | 0/4 |
